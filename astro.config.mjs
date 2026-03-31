@@ -6,5 +6,6 @@ import react from "@astrojs/react";
 // oxlint-disable-next-line import/no-default-export
 export default defineConfig({
   integrations: [react()],
+  output: "static",
   server: { host: true },
 });

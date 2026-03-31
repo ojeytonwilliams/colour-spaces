@@ -6,19 +6,19 @@ Tasks are ordered from foundational to dependent. All `CODE` items map to functi
 
 ## Phase 1 — Project Setup
 
-- [ ] TASK: Initialise Astro project with TypeScript and pnpm (`pnpm create astro`)
+- [x] TASK: Initialise Astro project with TypeScript and pnpm (`pnpm create astro`)
   - Acceptance: `pnpm dev` serves a working Astro page with no TypeScript errors
 
-- [ ] TASK: Install and configure dependencies: Three.js (`@types/three`), culori, and any Astro React integration needed for Three.js components
+- [x] TASK: Install and configure dependencies: Three.js (`@types/three`), culori, and any Astro React integration needed for Three.js components
   - Acceptance: Dependencies present in `package.json`; project builds cleanly with `pnpm build`
 
-- [ ] TASK: Configure Astro for fully static output (no SSR adapter)
+- [x] TASK: Configure Astro for fully static output (no SSR adapter)
   - Acceptance: `pnpm build` produces a `dist/` folder of static assets with no server runtime required
 
-- [ ] TASK: Lock colour-science implementation constants and formulas to match `prd.md` assumptions
+- [x] TASK: Lock colour-science implementation constants and formulas to match `prd.md` assumptions
   - Acceptance: Implementation notes include D65/2° embedding, linear-light conversion flow, CMYK forward/inverse formulas, gamut-boundary definition, and out-of-gamut epsilon policy before geometry coding starts
 
-- [ ] TASK: Define module boundary for colour math so `culori` is imported in exactly one colour-engine module
+- [x] TASK: Define module boundary for colour math so `culori` is imported in exactly one colour-engine module
   - Acceptance: Architecture note specifies module path, approved exports, and a rule that no other file imports `culori` directly
 
 ---
