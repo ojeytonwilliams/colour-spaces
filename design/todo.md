@@ -25,26 +25,26 @@ Tasks are ordered from foundational to dependent. All `CODE` items map to functi
 
 ## Phase 2 — Colour Math (underpins F1, F2, F3)
 
-- [ ] CODE: Implement colour conversion utilities using culori (sRGB ↔ CIE L*a*b\*, sRGB ↔ CMYK theoretical)
+- [x] CODE: Implement colour conversion utilities using culori (sRGB ↔ CIE L*a*b\*, sRGB ↔ CMYK theoretical)
   - Feature: Colour space conversion module
   - Acceptance: Given an sRGB value, returns correct L*a*b\* and CMYK equivalents; values verified against known reference colours
 
-- [ ] TASK: Add unit tests for colour-engine exports using fixed reference vectors
+- [x] TASK: Add unit tests for colour-engine exports using fixed reference vectors
   - Acceptance: Tests assert sRGB↔L*a*b\* conversion, sRGB↔CMYK conversion, and out-of-gamut classification via public exports only (no direct test dependency on `culori` internals)
 
-- [ ] CODE: Implement gamut boundary sampler for sRGB (unit cube vertex/edge/face points in L*a*b\* space)
+- [x] CODE: Implement gamut boundary sampler for sRGB (unit cube vertex/edge/face points in L*a*b\* space)
   - Feature: sRGB gamut geometry data
   - Acceptance: Returns a set of 3D points that correctly traces the sRGB cube boundary when rendered
 
-- [ ] CODE: Implement gamut boundary sampler for CIE L*a*b* (visible gamut surface at each L* slice)
+- [x] CODE: Implement gamut boundary sampler for CIE L*a*b* (visible gamut surface at each L* slice)
   - Feature: L*a*b\* gamut geometry data
   - Acceptance: Returns a surface mesh that approximates the visible gamut; clearly larger than sRGB in at least some regions
 
-- [ ] CODE: Implement CMYK K-slice sampler — full CMY gamut at K=0 and K=50%, projected into L*a*b\*
+- [x] CODE: Implement CMYK K-slice sampler — full CMY gamut at K=0 and K=50%, projected into L*a*b\*
   - Feature: CMYK K-slice geometry data
   - Acceptance: Returns two distinct sets of 3D points (K=0 and K=50%) correctly positioned in L*a*b\* space
 
-- [ ] CODE: Implement out-of-gamut detection — given a colour and a target space, return whether the colour is in or out of that space's gamut
+- [x] CODE: Implement out-of-gamut detection — given a colour and a target space, return whether the colour is in or out of that space's gamut
   - Feature: Out-of-gamut detection utility
   - Acceptance: Correctly identifies known out-of-gamut colours (e.g. a highly saturated cyan that CMYK can print but sRGB cannot display)
 

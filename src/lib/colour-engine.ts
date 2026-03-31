@@ -1,0 +1,358 @@
+import { converter, parse } from "culori";
+
+interface CmykColor {
+  c: number;
+  m: number;
+  y: number;
+  k: number;
+}
+
+interface LabColor {
+  l: number;
+  a: number;
+  b: number;
+}
+
+interface SrgbColor {
+  r: number;
+  g: number;
+  b: number;
+}
+
+type GamutSpace = "CMYK" | "LAB_VISIBLE" | "SRGB";
+type SrgbInput = SrgbColor | string;
+
+const CHANNEL_MAX = 1;
+const CHANNEL_MIN = 0;
+const DEFAULT_K_SLICE_SAMPLES = 8;
+const DEFAULT_LAB_HUE_STEPS = 48;
+const DEFAULT_LAB_LIGHTNESS_SLICES = 11;
+const DEFAULT_SRGB_BOUNDARY_SAMPLES = 8;
+const EPSILON = 1e-4;
+const LAB_LIGHTNESS_MAX = 100;
+const LAB_LIGHTNESS_MIN = 0;
+const LAB_VISIBLE_CHROMA_EXPONENT = 0.85;
+const LAB_VISIBLE_MAX_CHROMA = 220;
+const MIN_SAMPLE_COUNT = 2;
+const RADIAN_CIRCLE = Math.PI * 2;
+
+const toLab65 = converter("lab65");
+const toLinearRgb = converter("lrgb");
+const toRgb = converter("rgb");
+
+const assertFinite = (value: number, channelName: string): number => {
+  if (!Number.isFinite(value)) {
+    throw new Error(`${channelName} must be a finite number.`);
+  }
+
+  return value;
+};
+
+const fromParsedRgb = (input: string): SrgbColor => {
+  const parsed = parse(input);
+
+  if (parsed === undefined) {
+    throw new Error("Invalid sRGB input string.");
+  }
+
+  const rgb = toRgb(parsed);
+
+  if (rgb === undefined) {
+    throw new Error("Unable to convert input string to sRGB.");
+  }
+
+  return {
+    b: assertFinite(rgb.b, "b"),
+    g: assertFinite(rgb.g, "g"),
+    r: assertFinite(rgb.r, "r"),
+  };
+};
+
+const normalizeSrgbInput = (input: SrgbInput): SrgbColor => {
+  if (typeof input === "string") {
+    return fromParsedRgb(input);
+  }
+
+  return {
+    b: assertFinite(input.b, "b"),
+    g: assertFinite(input.g, "g"),
+    r: assertFinite(input.r, "r"),
+  };
+};
+
+const normalizeSampleCount = (value: number, label: string): number => {
+  const rounded = Math.floor(assertFinite(value, label));
+
+  if (rounded < MIN_SAMPLE_COUNT) {
+    throw new Error(`${label} must be at least ${MIN_SAMPLE_COUNT}.`);
+  }
+
+  return rounded;
+};
+
+const clamp = (value: number, min: number, max: number): number =>
+  Math.max(min, Math.min(max, value));
+
+const isWithinEncodedSrgb = (channel: number): boolean =>
+  channel >= CHANNEL_MIN - EPSILON && channel <= CHANNEL_MAX + EPSILON;
+
+const inUnitRange = (value: number): boolean =>
+  value >= CHANNEL_MIN - EPSILON && value <= CHANNEL_MAX + EPSILON;
+
+const chromaForVisibleLabLightness = (lightness: number): number => {
+  const normalizedLightness = clamp(lightness / LAB_LIGHTNESS_MAX, CHANNEL_MIN, CHANNEL_MAX);
+  const bell = Math.sin(Math.PI * normalizedLightness);
+
+  return LAB_VISIBLE_MAX_CHROMA * bell ** LAB_VISIBLE_CHROMA_EXPONENT;
+};
+
+const isInLabVisibleGamut = (lab: LabColor): boolean => {
+  const inLightnessRange =
+    lab.l >= LAB_LIGHTNESS_MIN - EPSILON && lab.l <= LAB_LIGHTNESS_MAX + EPSILON;
+
+  if (!inLightnessRange) {
+    return false;
+  }
+
+  const chroma = Math.hypot(lab.a, lab.b);
+  const maxChroma = chromaForVisibleLabLightness(lab.l);
+
+  return chroma <= maxChroma + EPSILON;
+};
+
+const labFromCmyk = (cmyk: CmykColor): LabColor => srgbToLab(cmykToSrgb(cmyk));
+
+const srgbToLab = (input: SrgbInput): LabColor => {
+  const srgb = normalizeSrgbInput(input);
+  const lab = toLab65({
+    b: srgb.b,
+    g: srgb.g,
+    mode: "rgb",
+    r: srgb.r,
+  });
+
+  if (lab === undefined) {
+    throw new Error("Unable to convert sRGB to CIE L*a*b*.");
+  }
+
+  return {
+    a: assertFinite(lab.a, "a"),
+    b: assertFinite(lab.b, "b"),
+    l: assertFinite(lab.l, "l"),
+  };
+};
+
+const labToSrgb = (lab: LabColor): SrgbColor => {
+  const converted = toRgb({
+    a: assertFinite(lab.a, "a"),
+    b: assertFinite(lab.b, "b"),
+    l: assertFinite(lab.l, "l"),
+    mode: "lab65",
+  });
+
+  if (converted === undefined) {
+    throw new Error("Unable to convert CIE L*a*b* to sRGB.");
+  }
+
+  return {
+    b: assertFinite(converted.b, "b"),
+    g: assertFinite(converted.g, "g"),
+    r: assertFinite(converted.r, "r"),
+  };
+};
+
+const srgbToCmyk = (input: SrgbInput): CmykColor => {
+  const srgb = normalizeSrgbInput(input);
+  const linear = toLinearRgb({
+    b: srgb.b,
+    g: srgb.g,
+    mode: "rgb",
+    r: srgb.r,
+  });
+
+  if (linear === undefined) {
+    throw new Error("Unable to convert sRGB to linear RGB.");
+  }
+
+  const red = assertFinite(linear.r, "r");
+  const green = assertFinite(linear.g, "g");
+  const blue = assertFinite(linear.b, "b");
+  const key = CHANNEL_MAX - Math.max(red, green, blue);
+
+  if (Math.abs(CHANNEL_MAX - key) <= EPSILON) {
+    return { c: 0, k: 1, m: 0, y: 0 };
+  }
+
+  const denominator = CHANNEL_MAX - key;
+
+  return {
+    c: (CHANNEL_MAX - red - key) / denominator,
+    k: key,
+    m: (CHANNEL_MAX - green - key) / denominator,
+    y: (CHANNEL_MAX - blue - key) / denominator,
+  };
+};
+
+const cmykToSrgb = (cmyk: CmykColor): SrgbColor => {
+  const cyan = assertFinite(cmyk.c, "c");
+  const magenta = assertFinite(cmyk.m, "m");
+  const yellow = assertFinite(cmyk.y, "y");
+  const key = assertFinite(cmyk.k, "k");
+
+  if (!inUnitRange(cyan) || !inUnitRange(magenta) || !inUnitRange(yellow) || !inUnitRange(key)) {
+    throw new Error("CMYK channels must be in the [0, 1] range.");
+  }
+
+  const linearRed = (CHANNEL_MAX - cyan) * (CHANNEL_MAX - key);
+  const linearGreen = (CHANNEL_MAX - magenta) * (CHANNEL_MAX - key);
+  const linearBlue = (CHANNEL_MAX - yellow) * (CHANNEL_MAX - key);
+
+  const rgb = toRgb({
+    b: linearBlue,
+    g: linearGreen,
+    mode: "lrgb",
+    r: linearRed,
+  });
+
+  if (rgb === undefined) {
+    throw new Error("Unable to convert CMYK to sRGB.");
+  }
+
+  return {
+    b: assertFinite(rgb.b, "b"),
+    g: assertFinite(rgb.g, "g"),
+    r: assertFinite(rgb.r, "r"),
+  };
+};
+
+const isInSrgbGamut = (lab: LabColor): boolean => {
+  const srgb = labToSrgb(lab);
+
+  return isWithinEncodedSrgb(srgb.r) && isWithinEncodedSrgb(srgb.g) && isWithinEncodedSrgb(srgb.b);
+};
+
+const isOutOfGamut = (lab: LabColor, target: GamutSpace): boolean => {
+  switch (target) {
+    case "CMYK": {
+      return !isInSrgbGamut(lab);
+    }
+
+    case "LAB_VISIBLE": {
+      return !isInLabVisibleGamut(lab);
+    }
+
+    case "SRGB": {
+      return !isInSrgbGamut(lab);
+    }
+
+    default: {
+      return true;
+    }
+  }
+};
+
+const srgbGamutPoints = (samples = DEFAULT_SRGB_BOUNDARY_SAMPLES): LabColor[] => {
+  const sampleCount = normalizeSampleCount(samples, "samples");
+  const maxIndex = sampleCount - 1;
+  const points: LabColor[] = [];
+
+  for (let redIndex = 0; redIndex < sampleCount; redIndex += 1) {
+    const red = redIndex / maxIndex;
+
+    for (let greenIndex = 0; greenIndex < sampleCount; greenIndex += 1) {
+      const green = greenIndex / maxIndex;
+
+      for (let blueIndex = 0; blueIndex < sampleCount; blueIndex += 1) {
+        const blue = blueIndex / maxIndex;
+        const onBoundary =
+          redIndex === 0 ||
+          redIndex === maxIndex ||
+          greenIndex === 0 ||
+          greenIndex === maxIndex ||
+          blueIndex === 0 ||
+          blueIndex === maxIndex;
+
+        if (onBoundary) {
+          points.push(srgbToLab({ b: blue, g: green, r: red }));
+        }
+      }
+    }
+  }
+
+  return points;
+};
+
+const labVisibleGamutPoints = (
+  lightnessSlices = DEFAULT_LAB_LIGHTNESS_SLICES,
+  hueSteps = DEFAULT_LAB_HUE_STEPS,
+): LabColor[] => {
+  const lightnessSampleCount = normalizeSampleCount(lightnessSlices, "lightnessSlices");
+  const hueSampleCount = normalizeSampleCount(hueSteps, "hueSteps");
+  const maxLightnessIndex = lightnessSampleCount - 1;
+  const points: LabColor[] = [];
+
+  for (let lightnessIndex = 0; lightnessIndex < lightnessSampleCount; lightnessIndex += 1) {
+    const lightness = (LAB_LIGHTNESS_MAX * lightnessIndex) / maxLightnessIndex;
+    const maxChroma = chromaForVisibleLabLightness(lightness);
+
+    for (let hueIndex = 0; hueIndex < hueSampleCount; hueIndex += 1) {
+      const hue = (RADIAN_CIRCLE * hueIndex) / hueSampleCount;
+
+      points.push({
+        a: maxChroma * Math.cos(hue),
+        b: maxChroma * Math.sin(hue),
+        l: lightness,
+      });
+    }
+  }
+
+  return points;
+};
+
+const cmykKSlicePoints = (key: number, samples = DEFAULT_K_SLICE_SAMPLES): LabColor[] => {
+  const keyValue = assertFinite(key, "k");
+
+  if (!inUnitRange(keyValue)) {
+    throw new Error("k must be in the [0, 1] range.");
+  }
+
+  const sampleCount = normalizeSampleCount(samples, "samples");
+  const maxIndex = sampleCount - 1;
+  const points: LabColor[] = [];
+
+  for (let cyanIndex = 0; cyanIndex < sampleCount; cyanIndex += 1) {
+    const cyan = cyanIndex / maxIndex;
+
+    for (let magentaIndex = 0; magentaIndex < sampleCount; magentaIndex += 1) {
+      const magenta = magentaIndex / maxIndex;
+
+      for (let yellowIndex = 0; yellowIndex < sampleCount; yellowIndex += 1) {
+        const yellow = yellowIndex / maxIndex;
+
+        points.push(
+          labFromCmyk({
+            c: cyan,
+            k: keyValue,
+            m: magenta,
+            y: yellow,
+          }),
+        );
+      }
+    }
+  }
+
+  return points;
+};
+
+export {
+  cmykKSlicePoints,
+  cmykToSrgb,
+  isInSrgbGamut,
+  isOutOfGamut,
+  labToSrgb,
+  labVisibleGamutPoints,
+  srgbGamutPoints,
+  srgbToCmyk,
+  srgbToLab,
+};
+export type { CmykColor, GamutSpace, LabColor, SrgbColor };

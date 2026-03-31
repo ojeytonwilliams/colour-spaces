@@ -79,15 +79,16 @@ All colour math is accessed through the exports of `colour-engine.ts`. This is e
 
 The colour-engine module exposes exactly these functions (names are illustrative; types and signatures are defined in the module itself):
 
-| Export                  | Purpose                                               |
-| ----------------------- | ----------------------------------------------------- |
-| `srgbToLab`             | Convert sRGB hex/object to CIE L*a*b\*                |
-| `labToSrgb`             | Convert CIE L*a*b\* to sRGB                           |
-| `srgbToCmyk`            | Convert sRGB to theoretical CMYK                      |
-| `cmykToSrgb`            | Convert CMYK to sRGB via linear-light inverse         |
-| `isInSrgbGamut`         | Check if a CIE L*a*b\* colour is in sRGB gamut        |
-| `srgbGamutPoints`       | Sample the sRGB boundary in L*a*b\* space             |
-| `labVisibleGamutPoints` | Sample the visible CIE L*a*b\* gamut boundary         |
-| `cmykKSlicePoints`      | Sample CMYK gamut at a given K value in L*a*b\* space |
+| Export                  | Purpose                                                |
+| ----------------------- | ------------------------------------------------------ |
+| `srgbToLab`             | Convert sRGB hex/object to CIE L*a*b\*                 |
+| `labToSrgb`             | Convert CIE L*a*b\* to sRGB                            |
+| `srgbToCmyk`            | Convert sRGB to theoretical CMYK                       |
+| `cmykToSrgb`            | Convert CMYK to sRGB via linear-light inverse          |
+| `isInSrgbGamut`         | Check if a CIE L*a*b\* colour is in sRGB gamut         |
+| `isOutOfGamut`          | Check if a CIE L*a*b\* colour is out of a target gamut |
+| `srgbGamutPoints`       | Sample the sRGB boundary in L*a*b\* space              |
+| `labVisibleGamutPoints` | Sample the visible CIE L*a*b\* gamut boundary          |
+| `cmykKSlicePoints`      | Sample CMYK gamut at a given K value in L*a*b\* space  |
 
 Only these exports are tested and treated as the stable public API. Internal helpers are not exported and must not be imported by test files.
