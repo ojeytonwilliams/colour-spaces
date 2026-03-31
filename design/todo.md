@@ -52,30 +52,30 @@ Tasks are ordered from foundational to dependent. All `CODE` items map to functi
 
 ## Phase 3 — 3D Visualization (F1, NF3)
 
-- [ ] CODE: Implement reusable Three.js scene component with camera, renderer, and OrbitControls
+- [x] CODE: Implement reusable Three.js scene component with camera, renderer, and OrbitControls
   - Feature: Three.js scene wrapper
   - Acceptance: Renders a blank 3D scene; user can rotate and zoom via mouse and touch
 
-- [ ] CODE: Implement keyboard-operable camera controls for each 3D view (rotate, zoom, reset) with visible focus state and documented key bindings
+- [x] CODE: Implement keyboard-operable camera controls for each 3D view (rotate, zoom, reset) with visible focus state and documented key bindings
   - Feature: Accessible 3D camera controls
   - Acceptance: Each view can be explored without a mouse using keyboard only; focus is visible; key bindings are shown in UI/help text
 
-- [ ] TASK: Validate each gamut view has independent camera/controls state
+- [x] TASK: Validate each gamut view has independent camera/controls state
   - Acceptance: Rotating or zooming one view does not change camera pose in the other two views
 
-- [ ] CODE: Render sRGB gamut as an interactive 3D unit cube
+- [x] CODE: Render sRGB gamut as an interactive 3D unit cube
   - Feature: sRGB 3D gamut view
   - Acceptance: Cube is visible, correctly coloured, and rotatable/zoomable independently of other views
 
-- [ ] CODE: Render CIE L*a*b\* visible gamut boundary as an interactive 3D mesh
+- [x] CODE: Render CIE L*a*b\* visible gamut boundary as an interactive 3D mesh
   - Feature: L*a*b\* 3D gamut view
   - Acceptance: Mesh is visible, correctly oriented in L*a*b\* space, and rotatable/zoomable independently
 
-- [ ] CODE: Render CMYK K-slices (K=0 and K=50%) as two 3D surfaces within the L*a*b\* scene
+- [x] CODE: Render CMYK K-slices (K=0 and K=50%) as two 3D surfaces within the L*a*b\* scene
   - Feature: CMYK K-slice 3D view
   - Acceptance: Both slices are visually distinct from each other and correctly positioned relative to the L*a*b\* gamut
 
-- [ ] CODE: Implement side-by-side layout displaying all three gamut views on the same page
+- [x] CODE: Implement side-by-side layout displaying all three gamut views on the same page
   - Feature: Main page layout
   - Acceptance: All three views are simultaneously visible on a 1280px-wide viewport without scrolling
 

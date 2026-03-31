@@ -1,0 +1,71 @@
+import type { LabColor } from "./colour-engine.js";
+
+type CameraKeyAction =
+  | "RESET"
+  | "ROTATE_DOWN"
+  | "ROTATE_LEFT"
+  | "ROTATE_RIGHT"
+  | "ROTATE_UP"
+  | "ZOOM_IN"
+  | "ZOOM_OUT";
+
+interface KeyboardBindingRow {
+  action: string;
+  keys: string;
+}
+
+const LAB_AXIS_SCALE = 100;
+const LAB_LIGHTNESS_OFFSET = 1;
+const LAB_LIGHTNESS_SCALE = 50;
+
+const CAMERA_KEY_ACTIONS: Record<string, CameraKeyAction> = {
+  "+": "ZOOM_IN",
+  "-": "ZOOM_OUT",
+  ArrowDown: "ROTATE_DOWN",
+  ArrowLeft: "ROTATE_LEFT",
+  ArrowRight: "ROTATE_RIGHT",
+  ArrowUp: "ROTATE_UP",
+  Equal: "ZOOM_IN",
+  KeyR: "RESET",
+};
+
+const KEYBOARD_BINDING_ROWS: KeyboardBindingRow[] = [
+  { action: "Rotate", keys: "Arrow keys" },
+  { action: "Zoom in", keys: "+ or =" },
+  { action: "Zoom out", keys: "-" },
+  { action: "Reset camera", keys: "R" },
+];
+
+const createGridSurfaceIndices = (width: number, height: number): number[] => {
+  if (width < 2 || height < 2) {
+    return [];
+  }
+
+  const indices: number[] = [];
+
+  for (let rowIndex = 0; rowIndex < height - 1; rowIndex += 1) {
+    for (let columnIndex = 0; columnIndex < width - 1; columnIndex += 1) {
+      const topLeft = rowIndex * width + columnIndex;
+      const topRight = topLeft + 1;
+      const bottomLeft = topLeft + width;
+      const bottomRight = bottomLeft + 1;
+
+      indices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
+    }
+  }
+
+  return indices;
+};
+
+const getCameraKeyAction = (key: string): CameraKeyAction | undefined => CAMERA_KEY_ACTIONS[key];
+
+const getKeyboardBindingRows = (): KeyboardBindingRow[] => KEYBOARD_BINDING_ROWS;
+
+const toLabScenePosition = (lab: LabColor): [number, number, number] => [
+  lab.a / LAB_AXIS_SCALE,
+  lab.l / LAB_LIGHTNESS_SCALE - LAB_LIGHTNESS_OFFSET,
+  lab.b / LAB_AXIS_SCALE,
+];
+
+export { createGridSurfaceIndices, getCameraKeyAction, getKeyboardBindingRows, toLabScenePosition };
+export type { CameraKeyAction, KeyboardBindingRow };

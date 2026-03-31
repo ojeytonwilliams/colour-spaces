@@ -54,5 +54,17 @@ Commit the changes with a conventional commit including an even briefer summary 
 ## Forbidden Behaviour
 
 Do NOT look inside node_modules. To verify a package is installed, run `pnpm list <package-name>`.
-Do NOT install packages. If you need something, ask the user to install it for you.
+Do NOT install packages. If you need something, ask me to install it for you.
 Do not use the tdd-unit skill.
+
+## Missing Dependency Gate (Required)
+
+If tests/lint/check fail due to missing dependencies, typings, binaries, or VS Code extensions:
+
+1. **Stop and ask** for the exact install needed.
+2. Include: (a) what is missing, (b) why it is required, and (c) the exact package/tool name(s).
+3. **Do not pivot** to a different implementation approach to avoid the missing dependency unless the user explicitly declines installation.
+
+Preferred ask format:
+
+- "I need `<dependency>` to continue with the planned implementation. Please install `<dependency-name>`. Once installed, I’ll continue from the current step."

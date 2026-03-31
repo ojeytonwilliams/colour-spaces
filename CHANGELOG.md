@@ -1,3 +1,14 @@
+## [1.3.0] - 2026-03-31
+
+### Phase 3 — 3D Visualization
+
+- Added reusable Three.js gamut view components in `src/components/gamut-views.tsx` with per-view scene/camera/renderer wiring and OrbitControls
+- Added keyboard-operable camera controls (rotate, zoom, reset) with visible focus state and on-card keybinding documentation for each view
+- Implemented independent control state for all three views so camera interactions in one panel do not affect the others
+- Rendered the sRGB unit-cube gamut, an approximate CIE L*a*b\* visible-gamut mesh, and CMYK K-slice surfaces (`K=0`, `K=50%`) in interactive 3D
+- Updated `src/pages/index.astro` to display all three views side-by-side at desktop widths with a responsive fallback for narrow screens
+- Added `src/lib/gamut-view-utils.ts` and `src/lib/gamut-view-utils.test.ts` for geometry/keybinding utility coverage used by the visualization layer
+
 ## [1.2.0] - 2026-03-31
 
 ### Phase 2 — Colour Math
