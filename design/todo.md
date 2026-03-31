@@ -83,15 +83,15 @@ Tasks are ordered from foundational to dependent. All `CODE` items map to functi
 
 ## Phase 4 — Colour Picker & Cross-Space Mapping (F2)
 
-- [ ] CODE: Implement sRGB colour picker input component
+- [x] CODE: Implement sRGB colour picker input component
   - Feature: Colour picker
   - Acceptance: User can select any sRGB colour; selection updates app state
 
-- [ ] CODE: Highlight the selected colour as a point in all three gamut visualizations simultaneously
+- [x] CODE: Highlight the selected colour as a point in all three gamut visualizations simultaneously
   - Feature: Cross-space colour point
   - Acceptance: Selecting a colour renders a marker at the correct position in each of the three 3D views
 
-- [ ] CODE: Display numerical readout of the selected colour in each space — (R,G,B), (C,M,Y,K), (L*,a*,b\*)
+- [x] CODE: Display numerical readout of the selected colour in each space — (R,G,B), (C,M,Y,K), (L*,a*,b\*)
   - Feature: Colour value readout
   - Acceptance: Values update on every colour picker change; values are numerically correct for at least five reference colours
 

@@ -1,4 +1,5 @@
-import type { LabColor } from "./colour-engine.js";
+import { srgbToLab } from "./colour-engine.js";
+import type { LabColor, SrgbColor } from "./colour-engine.js";
 
 type CameraKeyAction =
   | "RESET"
@@ -9,6 +10,8 @@ type CameraKeyAction =
   | "ZOOM_IN"
   | "ZOOM_OUT";
 
+type GamutViewMode = "CMYK" | "LAB" | "SRGB";
+
 interface KeyboardBindingRow {
   action: string;
   keys: string;
@@ -17,6 +20,7 @@ interface KeyboardBindingRow {
 const LAB_AXIS_SCALE = 100;
 const LAB_LIGHTNESS_OFFSET = 1;
 const LAB_LIGHTNESS_SCALE = 50;
+const SRGB_CUBE_HALF = 0.5;
 
 const CAMERA_KEY_ACTIONS: Record<string, CameraKeyAction> = {
   "+": "ZOOM_IN",
@@ -61,11 +65,25 @@ const getCameraKeyAction = (key: string): CameraKeyAction | undefined => CAMERA_
 
 const getKeyboardBindingRows = (): KeyboardBindingRow[] => KEYBOARD_BINDING_ROWS;
 
+const getMarkerPosition = (mode: GamutViewMode, srgb: SrgbColor): [number, number, number] => {
+  if (mode === "SRGB") {
+    return [srgb.r - SRGB_CUBE_HALF, srgb.g - SRGB_CUBE_HALF, srgb.b - SRGB_CUBE_HALF];
+  }
+
+  return toLabScenePosition(srgbToLab(srgb));
+};
+
 const toLabScenePosition = (lab: LabColor): [number, number, number] => [
   lab.a / LAB_AXIS_SCALE,
   lab.l / LAB_LIGHTNESS_SCALE - LAB_LIGHTNESS_OFFSET,
   lab.b / LAB_AXIS_SCALE,
 ];
 
-export { createGridSurfaceIndices, getCameraKeyAction, getKeyboardBindingRows, toLabScenePosition };
-export type { CameraKeyAction, KeyboardBindingRow };
+export {
+  createGridSurfaceIndices,
+  getCameraKeyAction,
+  getKeyboardBindingRows,
+  getMarkerPosition,
+  toLabScenePosition,
+};
+export type { CameraKeyAction, GamutViewMode, KeyboardBindingRow };

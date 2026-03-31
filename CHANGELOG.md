@@ -1,3 +1,15 @@
+## [1.4.0] - 2026-03-31
+
+### Phase 4 — Colour Picker & Cross-Space Mapping
+
+- Added `src/components/colour-picker.tsx` — a controlled sRGB picker combining a native colour swatch with a validated hex text input; updates shared app state on every valid change
+- Added `src/components/colour-readout.tsx` — a numerical readout showing the selected colour in sRGB (0–255), CIE L\*a\*b\*, and theoretical CMYK; values update on every picker change
+- Added `getMarkerPosition` to `src/lib/gamut-view-utils.ts` — maps a selected sRGB colour and view mode to the correct 3D scene coordinate (cube position for SRGB, L\*a\*b\* scene position for LAB/CMYK); covered by five new unit tests
+- Moved `GamutViewMode` type to `src/lib/gamut-view-utils.ts` so the view mode is co-located with marker-position logic
+- Added a white sphere marker to each gamut view in `src/components/gamut-views.tsx`; the marker updates position reactively whenever the selected colour changes, simultaneously across all three views
+- Lifted selected-colour state into `GamutViews`, rendering the picker and readout above the gamut grid
+- Added CSS in `src/pages/index.astro` for `.gamut-controls`, `.colour-picker`, and `.colour-readout`
+
 ## [1.3.0] - 2026-03-31
 
 ### Phase 3 — 3D Visualization

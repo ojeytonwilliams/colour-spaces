@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from "react";
 import {
   BufferAttribute,
@@ -15,30 +15,36 @@ import {
   MeshPhongMaterial,
   PerspectiveCamera,
   Scene,
+  SphereGeometry,
   Vector3,
   WebGLRenderer,
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
+import { ColourPicker } from "./colour-picker.js";
+import { ColourReadout } from "./colour-readout.js";
 import { cmykKSlicePoints, labVisibleGamutPoints } from "../lib/colour-engine.js";
+import type { SrgbColor } from "../lib/colour-engine.js";
 import {
   getCameraKeyAction,
   getKeyboardBindingRows,
+  getMarkerPosition,
   toLabScenePosition,
 } from "../lib/gamut-view-utils.js";
+import type { GamutViewMode } from "../lib/gamut-view-utils.js";
 
 interface RuntimeState {
   camera: PerspectiveCamera;
   controls: OrbitControls;
   initialCameraPosition: Vector3;
   initialTarget: Vector3;
+  marker: Mesh;
 }
-
-type GamutViewMode = "CMYK" | "LAB" | "SRGB";
 
 interface GamutViewProps {
   description: string;
   mode: GamutViewMode;
+  selectedColor: string;
   title: string;
 }
 
@@ -56,10 +62,14 @@ const CAMERA_ZOOM_IN_SCALE = 0.92;
 const CAMERA_ZOOM_OUT_SCALE = 1.08;
 const CMYK_K50 = 0.5;
 const CMYK_SAMPLE_COUNT = 5;
+const DEFAULT_COLOUR = "#e63946";
+const HEX_RADIX = 16;
 const LIGHT_INTENSITY_FILL = 0.5;
 const LIGHT_INTENSITY_KEY = 0.8;
 const LIGHTNESS_SLICES = 16;
 const HUE_STEPS = 48;
+const MARKER_RADIUS = 0.04;
+const MARKER_SEGMENTS = 16;
 const SCENE_BACKGROUND = "#0b1020";
 const SRGB_EDGE_COLOR = "#e5e7eb";
 
@@ -81,6 +91,12 @@ const CUBE_INDICES = [
 
 const normalizeToVector3 = (position: [number, number, number]): Vector3 =>
   new Vector3(position[0], position[1], position[2]);
+
+const hexToSrgb = (hex: string): SrgbColor => ({
+  b: parseInt(hex.slice(5, 7), HEX_RADIX) / 255,
+  g: parseInt(hex.slice(3, 5), HEX_RADIX) / 255,
+  r: parseInt(hex.slice(1, 3), HEX_RADIX) / 255,
+});
 
 const createSrgbMeshGroup = (): Group => {
   const group = new Group();
@@ -251,7 +267,7 @@ const handleCameraKeyAction = (runtime: RuntimeState, action: string): void => {
   runtime.controls.update();
 };
 
-const GamutView = ({ description, mode, title }: GamutViewProps): ReactElement => {
+const GamutView = ({ description, mode, selectedColor, title }: GamutViewProps): ReactElement => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<RuntimeState | null>(null);
   const keyboardRows = useMemo(() => getKeyboardBindingRows(), []);
@@ -291,15 +307,22 @@ const GamutView = ({ description, mode, title }: GamutViewProps): ReactElement =
 
     fillLight.position.set(-2, 1, -2);
 
+    const marker = new Mesh(
+      new SphereGeometry(MARKER_RADIUS, MARKER_SEGMENTS, MARKER_SEGMENTS),
+      new MeshPhongMaterial({ color: new Color("#ffffff"), emissive: new Color("#aaaaaa") }),
+    );
+
     scene.add(fillLight);
     scene.add(keyLight);
     scene.add(createGamutObject(mode));
+    scene.add(marker);
 
     runtimeRef.current = {
       camera,
       controls,
       initialCameraPosition: camera.position.clone(),
       initialTarget: controls.target.clone(),
+      marker,
     };
 
     let animationFrameId = 0;
@@ -335,6 +358,19 @@ const GamutView = ({ description, mode, title }: GamutViewProps): ReactElement =
       runtimeRef.current = null;
     };
   }, [mode]);
+
+  useEffect(() => {
+    const runtime = runtimeRef.current;
+
+    if (runtime === null) {
+      return;
+    }
+
+    const srgb = hexToSrgb(selectedColor);
+    const [x, y, z] = getMarkerPosition(mode, srgb);
+
+    runtime.marker.position.set(x, y, z);
+  }, [selectedColor, mode]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
     const runtime = runtimeRef.current;
@@ -394,17 +430,28 @@ const VIEW_DEFINITIONS: ViewDefinition[] = [
   },
 ];
 
-const GamutViews = (): ReactElement => (
-  <div className="gamut-layout">
-    {VIEW_DEFINITIONS.map((view) => (
-      <GamutView
-        description={view.description}
-        key={view.title}
-        mode={view.mode}
-        title={view.title}
-      />
-    ))}
-  </div>
-);
+const GamutViews = (): ReactElement => {
+  const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOUR);
+
+  return (
+    <div>
+      <div className="gamut-controls">
+        <ColourPicker onChange={setSelectedColor} value={selectedColor} />
+        <ColourReadout hex={selectedColor} />
+      </div>
+      <div className="gamut-layout">
+        {VIEW_DEFINITIONS.map((view) => (
+          <GamutView
+            description={view.description}
+            key={view.title}
+            mode={view.mode}
+            selectedColor={selectedColor}
+            title={view.title}
+          />
+        ))}
+      </div>
+    </div>
+  );
+};
 
 export { GamutViews };
