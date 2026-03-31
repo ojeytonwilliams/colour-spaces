@@ -1,3 +1,14 @@
+## [1.6.1] - 2026-03-31
+
+### Picker Rendering Fixes
+
+- Added `src/components/colour-space-picker.tsx` and integrated it into `src/components/gamut-views.tsx` to support picker mode switching between sRGB, CIE L*a*b\*, and CMYK using shared selected-colour state
+- Fixed CIE L*a*b\* picker behavior so `a*`, `b*`, and `L*` can be adjusted independently during editing
+- Replaced decorative picker gradients with computed canvas rendering for both CIE L*a*b\* and CMYK planes, where each pixel is generated from the active channel combination
+- Ensured both picker planes render immediately on mode switch and first mount using current colour coordinates (no black/placeholder first frame)
+- Added `src/lib/colour-picker-utils.ts` and `src/lib/colour-picker-utils.test.ts` covering hex/sRGB/Lab/CMYK conversions and per-pixel plane generation for Lab and CMYK
+- Updated `src/pages/index.astro` styles for the multi-space picker UI, marker overlays, and canvas-backed planes
+
 ## [1.6.0] - 2026-03-31
 
 ### Phase 6 — Educational Side Panel

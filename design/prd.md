@@ -13,6 +13,7 @@ A browser-based educational tool for developers and students to interactively ex
 | student   | see sRGB, CMYK, and L*a*b\* gamuts side-by-side in 3D                 | I can visually compare the shape and size of each colour space   |
 | student   | rotate and zoom each 3D gamut with my mouse                           | I can explore any angle of the gamut                             |
 | developer | pick a colour and see it plotted in all three spaces simultaneously   | I can understand how a specific colour translates across spaces  |
+| developer | choose colours directly in sRGB, CIE L*a*b\*, or CMYK pickers         | I can explore each model using controls native to that space     |
 | student   | see colours outside sRGB visually distinguished from in-gamut colours | I can understand what "out of gamut" means in practice           |
 | student   | see the CMYK gamut at K=0 and K=50%                                   | I can understand how the K channel affects the printable gamut   |
 | student   | read an explanation of colour theory without leaving the page         | I can learn while interacting with the visualization             |
@@ -32,9 +33,12 @@ A browser-based educational tool for developers and students to interactively ex
 
 **F2 — Colour Picker & Cross-Space Mapping**
 
-- User can select a colour via an sRGB colour input
+- User can select a colour from any of three picker modes: sRGB, CIE L*a*b\*, and CMYK
+- The sRGB picker remains a rectangular 2D graph with one slider (existing interaction model)
+- The CIE L*a*b\* picker uses an analogous rectangular graph where x-axis is b* and y-axis is a*, plus a slider controlling L\* (luminosity)
+- The CMYK picker uses a rectangular graph where x-axis is Y and y-axis is M, plus two sliders controlling C and K
 - The selected colour is highlighted as a point in all three gamut visualizations simultaneously
-- Numerical values are displayed for the colour in each space: (R,G,B), (C,M,Y,K), and (L*,a*,b\*)
+- Numerical values are displayed for the selected colour in each space: (R,G,B), (C,M,Y,K), and (L*,a*,b\*) regardless of which picker mode produced the selection
 
 **F3 — Out-of-Gamut Highlighting**
 

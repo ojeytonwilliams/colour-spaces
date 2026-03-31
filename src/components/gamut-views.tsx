@@ -21,8 +21,8 @@ import {
 } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
-import { ColourPicker } from "./colour-picker.js";
 import { ColourReadout } from "./colour-readout.js";
+import { ColourSpacePicker } from "./colour-space-picker.js";
 import { InfoPanel } from "./info-panel.js";
 import {
   cmykKSlicePoints,
@@ -525,7 +525,7 @@ const GamutViews = (): ReactElement => {
   return (
     <div>
       <div className="gamut-controls">
-        <ColourPicker onChange={setSelectedColor} value={selectedColor} />
+        <ColourSpacePicker onChange={setSelectedColor} value={selectedColor} />
         <ColourReadout hex={selectedColor} />
         <button
           aria-controls="info-panel"

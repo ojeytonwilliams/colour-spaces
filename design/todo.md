@@ -87,6 +87,18 @@ Tasks are ordered from foundational to dependent. All `CODE` items map to functi
   - Feature: Colour picker
   - Acceptance: User can select any sRGB colour; selection updates app state
 
+- [x] CODE: Implement colour-space picker mode selector (sRGB, CIE L*a*b\*, CMYK)
+  - Feature: Multi-space picker selection
+  - Acceptance: User can switch active picker mode between sRGB, CIE L*a*b\*, and CMYK without losing the currently selected colour
+
+- [x] CODE: Implement CIE L*a*b\* picker as a rectangular graph plus luminosity slider
+  - Feature: CIE L*a*b\* picker
+  - Acceptance: Rectangular graph uses x-axis=b* and y-axis=a*; slider controls L\* (luminosity); manipulating either control updates app state
+
+- [x] CODE: Implement CMYK picker as a Magenta/Yellow graph plus Cyan and Black sliders
+  - Feature: CMYK picker
+  - Acceptance: Rectangular graph uses x-axis=Y and y-axis=M; one slider controls C and one slider controls K; manipulating any control updates app state
+
 - [x] CODE: Highlight the selected colour as a point in all three gamut visualizations simultaneously
   - Feature: Cross-space colour point
   - Acceptance: Selecting a colour renders a marker at the correct position in each of the three 3D views
