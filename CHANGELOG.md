@@ -1,3 +1,12 @@
+## [1.5.0] - 2026-03-31
+
+### Phase 5 — Out-of-Gamut Highlighting
+
+- Split the L\*a\*b\* visible-gamut grid mesh into two regions: in-sRGB cells (solid blue, 65% opacity) and out-of-sRGB cells (desaturated grey solid + wireframe edge lines); both colour and pattern distinguish the regions, satisfying NF1
+- Added `classifyLabGridCells` to `src/lib/gamut-view-utils.ts` — pure function that partitions a grid's triangle indices by sRGB gamut membership; covered by three new unit tests (all-in, all-out, mixed with hue-wrap case)
+- Added an sRGB gamut boundary reference mesh to the CMYK view (grey semi-transparent hull + wireframe edges in L\*a\*b\* space) so users can compare K-slice extents against the sRGB gamut
+- Added a per-card in/out-of-gamut status badge to each gamut view; badge uses a coloured background (green/amber) AND a text symbol (✓ / !) to communicate status without relying on colour alone
+
 ## [1.4.0] - 2026-03-31
 
 ### Phase 4 — Colour Picker & Cross-Space Mapping

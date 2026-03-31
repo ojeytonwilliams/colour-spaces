@@ -1,4 +1,4 @@
-import { srgbToLab } from "./colour-engine.js";
+import { isInSrgbGamut, srgbToLab } from "./colour-engine.js";
 import type { LabColor, SrgbColor } from "./colour-engine.js";
 
 type CameraKeyAction =
@@ -15,6 +15,11 @@ type GamutViewMode = "CMYK" | "LAB" | "SRGB";
 interface KeyboardBindingRow {
   action: string;
   keys: string;
+}
+
+interface LabGridClassification {
+  inSrgbIndices: number[];
+  outSrgbIndices: number[];
 }
 
 const LAB_AXIS_SCALE = 100;
@@ -39,6 +44,40 @@ const KEYBOARD_BINDING_ROWS: KeyboardBindingRow[] = [
   { action: "Zoom out", keys: "-" },
   { action: "Reset camera", keys: "R" },
 ];
+
+const classifyLabGridCells = (
+  points: LabColor[],
+  lightnessSlices: number,
+  hueSteps: number,
+): LabGridClassification => {
+  const inSrgb = points.map((p) => isInSrgbGamut(p));
+  const inSrgbIndices: number[] = [];
+  const outSrgbIndices: number[] = [];
+
+  for (let rowIndex = 0; rowIndex < lightnessSlices - 1; rowIndex += 1) {
+    for (let colIndex = 0; colIndex < hueSteps; colIndex += 1) {
+      const nextCol = (colIndex + 1) % hueSteps;
+      const topLeft = rowIndex * hueSteps + colIndex;
+      const topRight = rowIndex * hueSteps + nextCol;
+      const bottomLeft = (rowIndex + 1) * hueSteps + colIndex;
+      const bottomRight = (rowIndex + 1) * hueSteps + nextCol;
+
+      const allInSrgb =
+        (inSrgb[topLeft] ?? false) &&
+        (inSrgb[topRight] ?? false) &&
+        (inSrgb[bottomLeft] ?? false) &&
+        (inSrgb[bottomRight] ?? false);
+
+      if (allInSrgb) {
+        inSrgbIndices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
+      } else {
+        outSrgbIndices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
+      }
+    }
+  }
+
+  return { inSrgbIndices, outSrgbIndices };
+};
 
 const createGridSurfaceIndices = (width: number, height: number): number[] => {
   if (width < 2 || height < 2) {
@@ -80,10 +119,11 @@ const toLabScenePosition = (lab: LabColor): [number, number, number] => [
 ];
 
 export {
+  classifyLabGridCells,
   createGridSurfaceIndices,
   getCameraKeyAction,
   getKeyboardBindingRows,
   getMarkerPosition,
   toLabScenePosition,
 };
-export type { CameraKeyAction, GamutViewMode, KeyboardBindingRow };
+export type { CameraKeyAction, GamutViewMode, KeyboardBindingRow, LabGridClassification };

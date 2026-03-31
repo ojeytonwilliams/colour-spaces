@@ -186,6 +186,30 @@ import { GamutViews } from "../components/gamut-views";
     margin: 0;
   }
 
+  :global(.gamut-status) {
+    align-items: center;
+    border-radius: 0.25rem;
+    display: inline-flex;
+    font-size: 0.8rem;
+    gap: 0.3rem;
+    margin-top: 0.4rem;
+    padding: 0.2rem 0.5rem;
+  }
+
+  :global(.gamut-status--in) {
+    background: rgba(34, 197, 94, 0.15);
+    color: #86efac;
+  }
+
+  :global(.gamut-status--out) {
+    background: rgba(234, 179, 8, 0.15);
+    color: #fde047;
+  }
+
+  :global(.gamut-status__icon) {
+    font-weight: bold;
+  }
+
   @media (max-width: 1080px) {
     :global(.gamut-layout) {
       grid-template-columns: 1fr;

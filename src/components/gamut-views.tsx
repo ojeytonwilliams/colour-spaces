@@ -23,9 +23,16 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 import { ColourPicker } from "./colour-picker.js";
 import { ColourReadout } from "./colour-readout.js";
-import { cmykKSlicePoints, labVisibleGamutPoints } from "../lib/colour-engine.js";
-import type { SrgbColor } from "../lib/colour-engine.js";
 import {
+  cmykKSlicePoints,
+  isOutOfGamut,
+  labVisibleGamutPoints,
+  srgbGamutPoints,
+  srgbToLab,
+} from "../lib/colour-engine.js";
+import type { GamutSpace, SrgbColor } from "../lib/colour-engine.js";
+import {
+  classifyLabGridCells,
   getCameraKeyAction,
   getKeyboardBindingRows,
   getMarkerPosition,
@@ -71,6 +78,7 @@ const HUE_STEPS = 48;
 const MARKER_RADIUS = 0.04;
 const MARKER_SEGMENTS = 16;
 const SCENE_BACKGROUND = "#0b1020";
+const SRGB_BOUNDARY_SAMPLES = 6;
 const SRGB_EDGE_COLOR = "#e5e7eb";
 
 const BASE_CUBE_VERTICES: [number, number, number][] = [
@@ -97,6 +105,22 @@ const hexToSrgb = (hex: string): SrgbColor => ({
   g: parseInt(hex.slice(3, 5), HEX_RADIX) / 255,
   r: parseInt(hex.slice(1, 3), HEX_RADIX) / 255,
 });
+
+const getGamutSpace = (mode: GamutViewMode): GamutSpace => {
+  switch (mode) {
+    case "CMYK": {
+      return "CMYK";
+    }
+
+    case "LAB": {
+      return "LAB_VISIBLE";
+    }
+
+    case "SRGB": {
+      return "SRGB";
+    }
+  }
+};
 
 const createSrgbMeshGroup = (): Group => {
   const group = new Group();
@@ -129,8 +153,8 @@ const createSrgbMeshGroup = (): Group => {
   return group;
 };
 
-const createLabMesh = (): Mesh => {
-  const geometry = new BufferGeometry();
+const createLabGroup = (): Group => {
+  const group = new Group();
   const points = labVisibleGamutPoints(LIGHTNESS_SLICES, HUE_STEPS);
   const positions: number[] = [];
 
@@ -140,34 +164,57 @@ const createLabMesh = (): Mesh => {
     positions.push(x, y, z);
   }
 
-  geometry.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
+  const { inSrgbIndices, outSrgbIndices } = classifyLabGridCells(
+    points,
+    LIGHTNESS_SLICES,
+    HUE_STEPS,
+  );
 
-  const gridIndices: number[] = [];
+  if (inSrgbIndices.length > 0) {
+    const inGeo = new BufferGeometry();
 
-  for (let rowIndex = 0; rowIndex < LIGHTNESS_SLICES - 1; rowIndex += 1) {
-    for (let columnIndex = 0; columnIndex < HUE_STEPS; columnIndex += 1) {
-      const nextColumn = (columnIndex + 1) % HUE_STEPS;
-      const topLeft = rowIndex * HUE_STEPS + columnIndex;
-      const topRight = rowIndex * HUE_STEPS + nextColumn;
-      const bottomLeft = (rowIndex + 1) * HUE_STEPS + columnIndex;
-      const bottomRight = (rowIndex + 1) * HUE_STEPS + nextColumn;
-
-      gridIndices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
-    }
+    inGeo.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
+    inGeo.setIndex(inSrgbIndices);
+    inGeo.computeVertexNormals();
+    group.add(
+      new Mesh(
+        inGeo,
+        new MeshPhongMaterial({
+          color: new Color("#60a5fa"),
+          opacity: 0.65,
+          side: DoubleSide,
+          transparent: true,
+        }),
+      ),
+    );
   }
 
-  geometry.setIndex(gridIndices);
-  geometry.computeVertexNormals();
+  if (outSrgbIndices.length > 0) {
+    const outGeo = new BufferGeometry();
 
-  return new Mesh(
-    geometry,
-    new MeshPhongMaterial({
-      color: new Color("#60a5fa"),
-      opacity: 0.55,
-      side: DoubleSide,
-      transparent: true,
-    }),
-  );
+    outGeo.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
+    outGeo.setIndex(outSrgbIndices);
+    outGeo.computeVertexNormals();
+    group.add(
+      new Mesh(
+        outGeo,
+        new MeshPhongMaterial({
+          color: new Color("#475569"),
+          opacity: 0.35,
+          side: DoubleSide,
+          transparent: true,
+        }),
+      ),
+    );
+    group.add(
+      new LineSegments(
+        new EdgesGeometry(outGeo),
+        new LineBasicMaterial({ color: new Color("#64748b"), opacity: 0.6, transparent: true }),
+      ),
+    );
+  }
+
+  return group;
 };
 
 const createConvexLabMesh = (kValue: number, colorHex: string): Mesh => {
@@ -188,27 +235,46 @@ const createConvexLabMesh = (kValue: number, colorHex: string): Mesh => {
 const createCmykGroup = (): Group => {
   const group = new Group();
 
+  // Reference mesh showing the sRGB gamut extent in L*a*b* space
+  const srgbPoints = srgbGamutPoints(SRGB_BOUNDARY_SAMPLES);
+  const srgbVectors = srgbPoints.map((p) => normalizeToVector3(toLabScenePosition(p)));
+  const srgbGeo = new ConvexGeometry(srgbVectors);
+
+  group.add(
+    new Mesh(
+      srgbGeo,
+      new MeshPhongMaterial({
+        color: new Color("#64748b"),
+        opacity: 0.1,
+        side: DoubleSide,
+        transparent: true,
+      }),
+    ),
+  );
+  group.add(
+    new LineSegments(
+      new EdgesGeometry(srgbGeo),
+      new LineBasicMaterial({ color: new Color("#94a3b8"), opacity: 0.35, transparent: true }),
+    ),
+  );
+
   group.add(createConvexLabMesh(0, "#f97316"));
   group.add(createConvexLabMesh(CMYK_K50, "#22d3ee"));
 
   return group;
 };
 
-const createGamutObject = (mode: GamutViewMode): Group | Mesh => {
+const createGamutObject = (mode: GamutViewMode): Group => {
   switch (mode) {
     case "CMYK": {
       return createCmykGroup();
     }
 
     case "LAB": {
-      return createLabMesh();
+      return createLabGroup();
     }
 
     case "SRGB": {
-      return createSrgbMeshGroup();
-    }
-
-    default: {
       return createSrgbMeshGroup();
     }
   }
@@ -271,6 +337,9 @@ const GamutView = ({ description, mode, selectedColor, title }: GamutViewProps):
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<RuntimeState | null>(null);
   const keyboardRows = useMemo(() => getKeyboardBindingRows(), []);
+
+  const selectedLab = srgbToLab(selectedColor);
+  const selectedOutOfGamut = isOutOfGamut(selectedLab, getGamutSpace(mode));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -389,11 +458,23 @@ const GamutView = ({ description, mode, selectedColor, title }: GamutViewProps):
     handleCameraKeyAction(runtime, action);
   };
 
+  const statusClass = selectedOutOfGamut
+    ? "gamut-status gamut-status--out"
+    : "gamut-status gamut-status--in";
+  const statusLabel = selectedOutOfGamut ? "Out of gamut" : "In gamut";
+  const statusIcon = selectedOutOfGamut ? "!" : "\u2713";
+
   return (
     <section className="gamut-card" onKeyDown={onKeyDown} tabIndex={0}>
       <header className="gamut-card__header">
         <h2>{title}</h2>
         <p>{description}</p>
+        <div aria-label={`Selected colour: ${statusLabel}`} className={statusClass} role="status">
+          <span aria-hidden="true" className="gamut-status__icon">
+            {statusIcon}
+          </span>
+          <span className="gamut-status__text">{statusLabel}</span>
+        </div>
       </header>
       <canvas
         aria-label={`${title} interactive view`}

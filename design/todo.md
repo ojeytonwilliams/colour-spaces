@@ -99,11 +99,11 @@ Tasks are ordered from foundational to dependent. All `CODE` items map to functi
 
 ## Phase 5 — Out-of-Gamut Highlighting (F3)
 
-- [ ] CODE: Render out-of-sRGB regions in CMYK and L*a*b\* gamuts with a distinct visual treatment (desaturated fill, hatch pattern, or equivalent)
+- [x] CODE: Render out-of-sRGB regions in CMYK and L*a*b\* gamuts with a distinct visual treatment (desaturated fill, hatch pattern, or equivalent)
   - Feature: Out-of-gamut region rendering
   - Acceptance: Regions are visually distinguishable from in-gamut regions without relying on colour alone (NF1)
 
-- [ ] CODE: Show a per-space out-of-gamut indicator when the selected colour falls outside a space's gamut
+- [x] CODE: Show a per-space out-of-gamut indicator when the selected colour falls outside a space's gamut
   - Feature: Per-colour out-of-gamut indicator
   - Acceptance: Indicator appears for the correct spaces when a known out-of-gamut colour is selected; indicator uses both colour and a secondary cue (icon or pattern)
 
@@ -118,7 +118,8 @@ Tasks are ordered from foundational to dependent. All `CODE` items map to functi
 - [ ] TASK: Ensure panel toggle is always discoverable and keyboard operable from the main view, including narrow viewports
   - Acceptance: Toggle remains visible/reachable at all supported viewport sizes; operable via keyboard with clear focus indicator and accessible name
 
-- [ ] TASK: Write educational content for the side panel covering: what a colour space is, what a gamut is, additive (sRGB) mixing, subtractive (CMYK) mixing, CIE L*a*b\* as a perceptual space, and out-of-gamut concepts
+- [ ] CODE: Write educational content for the side panel covering: what a colour space is, what a gamut is, additive (sRGB) mixing, subtractive (CMYK) mixing, CIE L*a*b\* as a perceptual space, and out-of-gamut concepts
+  - Feature: populate side panel with content
   - Acceptance: Each topic has a short prose explanation (2–4 sentences); a reviewer with no prior colour theory knowledge can explain the concept back after reading
 
 ---

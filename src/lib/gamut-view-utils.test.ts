@@ -1,10 +1,12 @@
 import {
+  classifyLabGridCells,
   createGridSurfaceIndices,
   getCameraKeyAction,
   getKeyboardBindingRows,
   getMarkerPosition,
   toLabScenePosition,
 } from "./gamut-view-utils.js";
+import type { LabColor } from "./colour-engine.js";
 
 describe("gamut-view-utils", () => {
   it("maps CIE L*a*b* values into expected scene coordinate ranges", () => {
@@ -88,5 +90,41 @@ describe(getMarkerPosition, () => {
     expect(cmykResult[0]).toBeCloseTo(labResult[0], 3);
     expect(cmykResult[1]).toBeCloseTo(labResult[1], 3);
     expect(cmykResult[2]).toBeCloseTo(labResult[2], 3);
+  });
+});
+
+describe(classifyLabGridCells, () => {
+  const IN_SRGB_POINT: LabColor = { a: 0, b: 0, l: 50 };
+  const OUT_SRGB_POINT: LabColor = { a: 120, b: 140, l: 65 };
+  const GRID_SLICES = 2;
+  const GRID_HUE_STEPS = 4;
+  // 2 slices × 4 hue steps = 8 points, 1 row × 4 cells = 24 indices
+
+  it("places all cells in inSrgbIndices when all points are within sRGB", () => {
+    const points = Array<LabColor>(GRID_SLICES * GRID_HUE_STEPS).fill(IN_SRGB_POINT);
+
+    const result = classifyLabGridCells(points, GRID_SLICES, GRID_HUE_STEPS);
+
+    expect(result.outSrgbIndices).toHaveLength(0);
+  });
+
+  it("places all cells in outSrgbIndices when all points are outside sRGB", () => {
+    const points = Array<LabColor>(GRID_SLICES * GRID_HUE_STEPS).fill(OUT_SRGB_POINT);
+
+    const result = classifyLabGridCells(points, GRID_SLICES, GRID_HUE_STEPS);
+
+    expect(result.inSrgbIndices).toHaveLength(0);
+  });
+
+  it("routes cells with any out-of-sRGB vertex to outSrgbIndices", () => {
+    const points = Array<LabColor>(GRID_SLICES * GRID_HUE_STEPS).fill(IN_SRGB_POINT);
+    points[0] = OUT_SRGB_POINT;
+
+    const result = classifyLabGridCells(points, GRID_SLICES, GRID_HUE_STEPS);
+
+    // Vertex 0 is topLeft of cell (0,0) and topRight of cell (0,3) via hue wrap.
+    // 2 cells out-of-sRGB, 2 cells in-sRGB; 6 indices each.
+    expect(result.outSrgbIndices).toHaveLength(12);
+    expect(result.inSrgbIndices).toHaveLength(12);
   });
 });
