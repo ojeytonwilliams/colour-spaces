@@ -23,6 +23,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 import { ColourPicker } from "./colour-picker.js";
 import { ColourReadout } from "./colour-readout.js";
+import { InfoPanel } from "./info-panel.js";
 import {
   cmykKSlicePoints,
   isOutOfGamut,
@@ -513,12 +514,31 @@ const VIEW_DEFINITIONS: ViewDefinition[] = [
 
 const GamutViews = (): ReactElement => {
   const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOUR);
+  const [isPanelOpen, setIsPanelOpen] = useState(false);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+
+  const closePanel = (): void => {
+    setIsPanelOpen(false);
+    toggleRef.current?.focus();
+  };
 
   return (
     <div>
       <div className="gamut-controls">
         <ColourPicker onChange={setSelectedColor} value={selectedColor} />
         <ColourReadout hex={selectedColor} />
+        <button
+          aria-controls="info-panel"
+          aria-expanded={isPanelOpen}
+          className="panel-toggle"
+          onClick={() => {
+            setIsPanelOpen(true);
+          }}
+          ref={toggleRef}
+          type="button"
+        >
+          Colour theory
+        </button>
       </div>
       <div className="gamut-layout">
         {VIEW_DEFINITIONS.map((view) => (
@@ -531,6 +551,7 @@ const GamutViews = (): ReactElement => {
           />
         ))}
       </div>
+      <InfoPanel isOpen={isPanelOpen} onClose={closePanel} />
     </div>
   );
 };

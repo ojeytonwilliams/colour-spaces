@@ -111,14 +111,14 @@ Tasks are ordered from foundational to dependent. All `CODE` items map to functi
 
 ## Phase 6 — Educational Side Panel (F4)
 
-- [ ] CODE: Implement collapsible side panel component that slides in from the side without fully obscuring the visualization
+- [x] CODE: Implement collapsible side panel component that slides in from the side without fully obscuring the visualization
   - Feature: Side panel shell
   - Acceptance: Panel opens and closes via a toggle control; at least 50% of the visualization remains visible when the panel is open at 1280px width
 
-- [ ] TASK: Ensure panel toggle is always discoverable and keyboard operable from the main view, including narrow viewports
+- [x] TASK: Ensure panel toggle is always discoverable and keyboard operable from the main view, including narrow viewports
   - Acceptance: Toggle remains visible/reachable at all supported viewport sizes; operable via keyboard with clear focus indicator and accessible name
 
-- [ ] CODE: Write educational content for the side panel covering: what a colour space is, what a gamut is, additive (sRGB) mixing, subtractive (CMYK) mixing, CIE L*a*b\* as a perceptual space, and out-of-gamut concepts
+- [x] CODE: Write educational content for the side panel covering: what a colour space is, what a gamut is, additive (sRGB) mixing, subtractive (CMYK) mixing, CIE L*a*b\* as a perceptual space, and out-of-gamut concepts
   - Feature: populate side panel with content
   - Acceptance: Each topic has a short prose explanation (2–4 sentences); a reviewer with no prior colour theory knowledge can explain the concept back after reading
 

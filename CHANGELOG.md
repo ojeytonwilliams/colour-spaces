@@ -1,3 +1,12 @@
+## [1.6.0] - 2026-03-31
+
+### Phase 6 — Educational Side Panel
+
+- Added `src/lib/panel-content.ts` with six educational topics (colour space, gamut, additive mixing, subtractive mixing, CIE L\*a\*b\*, out-of-gamut); each body is 3 sentences; covered by three unit tests (topic count, non-empty headings, sentence count)
+- Added `src/components/info-panel.tsx` — fixed-position right-side overlay (`aside`) that slides in/out with a CSS transform transition; respects `prefers-reduced-motion`; focus moves to close button on open and returns to toggle on close; Escape key closes the panel
+- Added "Colour theory" toggle button to the controls bar in `GamutViews`; button has `aria-expanded`, `aria-controls="info-panel"`, and a visible focus ring; the button is always accessible on all viewport widths
+- Added panel, toggle, and topic CSS in `src/pages/index.astro`; at 1280 px the 380 px panel leaves 70% of the viewport for the visualization (exceeds the 50% requirement)
+
 ## [1.5.0] - 2026-03-31
 
 ### Phase 5 — Out-of-Gamut Highlighting
