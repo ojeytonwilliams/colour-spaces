@@ -1,6 +1,15 @@
 import { isInSrgbGamut } from "./colour-engine.js";
 import type { CanonicalColour, LabColor } from "./colour-engine.js";
 
+type LabViewLayerId = "AXIS_FRAME" | "LAB_REFERENCE_BOUNDARY" | "SRGB_HULL";
+
+interface LabAxisDefinition {
+  color: string;
+  from: LabColor;
+  label: string;
+  to: LabColor;
+}
+
 type CameraKeyAction =
   | "RESET"
   | "ROTATE_DOWN"
@@ -137,6 +146,37 @@ const getMarkerPosition = (
   return toLabScenePosition(canonical.lab);
 };
 
+const LAB_AXIS_A_RANGE = 100;
+const LAB_AXIS_B_RANGE = 100;
+const LAB_LIGHTNESS_MID = 50;
+
+const LAB_AXIS_DEFINITIONS: LabAxisDefinition[] = [
+  {
+    color: "#4ade80",
+    from: { a: 0, b: 0, l: 0 },
+    label: "L*",
+    to: { a: 0, b: 0, l: 100 },
+  },
+  {
+    color: "#f87171",
+    from: { a: -LAB_AXIS_A_RANGE, b: 0, l: LAB_LIGHTNESS_MID },
+    label: "a*",
+    to: { a: LAB_AXIS_A_RANGE, b: 0, l: LAB_LIGHTNESS_MID },
+  },
+  {
+    color: "#60a5fa",
+    from: { a: 0, b: -LAB_AXIS_B_RANGE, l: LAB_LIGHTNESS_MID },
+    label: "b*",
+    to: { a: 0, b: LAB_AXIS_B_RANGE, l: LAB_LIGHTNESS_MID },
+  },
+];
+
+const LAB_VIEW_LAYER_IDS: LabViewLayerId[] = ["LAB_REFERENCE_BOUNDARY", "SRGB_HULL", "AXIS_FRAME"];
+
+const getLabAxisDefinitions = (): LabAxisDefinition[] => LAB_AXIS_DEFINITIONS;
+
+const getLabViewLayerIds = (): LabViewLayerId[] => LAB_VIEW_LAYER_IDS;
+
 const toLabScenePosition = (lab: LabColor): [number, number, number] => [
   lab.a / LAB_AXIS_SCALE,
   lab.l / LAB_LIGHTNESS_SCALE - LAB_LIGHTNESS_OFFSET,
@@ -148,6 +188,8 @@ export {
   createGridSurfaceIndices,
   getCameraKeyAction,
   getKeyboardBindingRows,
+  getLabAxisDefinitions,
+  getLabViewLayerIds,
   getMarkerPosition,
   partitionByGamut,
   toLabScenePosition,
@@ -156,6 +198,8 @@ export type {
   CameraKeyAction,
   GamutViewMode,
   KeyboardBindingRow,
+  LabAxisDefinition,
   LabGamutPartition,
   LabGridClassification,
+  LabViewLayerId,
 };

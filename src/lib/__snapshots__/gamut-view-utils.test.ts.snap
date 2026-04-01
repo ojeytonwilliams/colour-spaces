@@ -1,0 +1,48 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`lab view layer composition > axis definitions match the expected snapshot 1`] = `
+[
+  {
+    "color": "#4ade80",
+    "from": {
+      "a": 0,
+      "b": 0,
+      "l": 0,
+    },
+    "label": "L*",
+    "to": {
+      "a": 0,
+      "b": 0,
+      "l": 100,
+    },
+  },
+  {
+    "color": "#f87171",
+    "from": {
+      "a": -100,
+      "b": 0,
+      "l": 50,
+    },
+    "label": "a*",
+    "to": {
+      "a": 100,
+      "b": 0,
+      "l": 50,
+    },
+  },
+  {
+    "color": "#60a5fa",
+    "from": {
+      "a": 0,
+      "b": -100,
+      "l": 50,
+    },
+    "label": "b*",
+    "to": {
+      "a": 0,
+      "b": 100,
+      "l": 50,
+    },
+  },
+]
+`;

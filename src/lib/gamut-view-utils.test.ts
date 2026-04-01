@@ -3,6 +3,8 @@ import {
   createGridSurfaceIndices,
   getCameraKeyAction,
   getKeyboardBindingRows,
+  getLabAxisDefinitions,
+  getLabViewLayerIds,
   getMarkerPosition,
   partitionByGamut,
   toLabScenePosition,
@@ -147,6 +149,48 @@ describe(classifyLabGridCells, () => {
     // 2 cells out-of-sRGB, 2 cells in-sRGB; 6 indices each.
     expect(result.outSrgbIndices).toHaveLength(12);
     expect(result.inSrgbIndices).toHaveLength(12);
+  });
+});
+
+describe(getLabAxisDefinitions, () => {
+  it("returns three axis definitions", () => {
+    expect(getLabAxisDefinitions()).toHaveLength(3);
+  });
+
+  it("includes an axis labeled L*", () => {
+    const labels = getLabAxisDefinitions().map((axis) => axis.label);
+
+    expect(labels).toContain("L*");
+  });
+
+  it("includes an axis labeled a*", () => {
+    const labels = getLabAxisDefinitions().map((axis) => axis.label);
+
+    expect(labels).toContain("a*");
+  });
+
+  it("includes an axis labeled b*", () => {
+    const labels = getLabAxisDefinitions().map((axis) => axis.label);
+
+    expect(labels).toContain("b*");
+  });
+});
+
+describe("lab view layer composition", () => {
+  it("includes a reference boundary layer", () => {
+    expect(getLabViewLayerIds()).toContain("LAB_REFERENCE_BOUNDARY");
+  });
+
+  it("includes an embedded sRGB hull layer", () => {
+    expect(getLabViewLayerIds()).toContain("SRGB_HULL");
+  });
+
+  it("includes an axis frame layer", () => {
+    expect(getLabViewLayerIds()).toContain("AXIS_FRAME");
+  });
+
+  it("axis definitions match the expected snapshot", () => {
+    expect(getLabAxisDefinitions()).toMatchSnapshot();
   });
 });
 

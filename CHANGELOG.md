@@ -1,3 +1,14 @@
+## [1.11.0] - 2026-04-01
+
+### Phase 7 — LAB Cartesian Frame + Embedded sRGB Hull Visibility
+
+- Added `LabAxisDefinition` interface and `getLabAxisDefinitions()` to `gamut-view-utils.ts`; returns three axis definitions (L\*, a\*, b\*) with Lab endpoints and distinct colours (green/red/blue); covered by four unit tests (count, each label present) plus a snapshot test
+- Added `LabViewLayerId` type and `getLabViewLayerIds()` to `gamut-view-utils.ts`; returns `["LAB_REFERENCE_BOUNDARY", "SRGB_HULL", "AXIS_FRAME"]`; covered by three composition tests asserting all three layer types are declared
+- Added `createLabAxisGroup()` to `gamut-views.tsx`; iterates `getLabAxisDefinitions()` and renders a `LineSegments` per axis (L\* green, a\* red, b\* blue) at 80% opacity
+- Embedded sRGB hull into `createLabGroup()` — same `srgbGamutPoints` → `ConvexGeometry` pattern used by the CMYK view; hull renders as a blue (#3b82f6) fill at 30% opacity plus bright `EdgesGeometry` wireframe (#93c5fd, 85% opacity) for a non-colour-only cue
+- Tuned visual hierarchy: in-sRGB region of the outer LAB mesh reduced from 65% to 12% opacity so it is visually subordinate to the prominent sRGB hull; out-of-sRGB region and its wireframe unchanged
+- Updated LAB card description to identify axis directions (L\*, a\*, b\*) and call out the blue hull as the embedded sRGB subset boundary
+
 ## [1.10.0] - 2026-04-01
 
 ### Phase 6 — Education Copy and UX Coherence

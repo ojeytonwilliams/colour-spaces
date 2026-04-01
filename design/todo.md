@@ -85,29 +85,29 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 7 — LAB Cartesian Frame + Embedded sRGB Hull Visibility (F1, F3, NF1)
 
-- [ ] CODE: Add explicit 3D Cartesian axis cues to the LAB view for L*, a*, and b\* directions
+- [x] CODE: Add explicit 3D Cartesian axis cues to the LAB view for L*, a*, and b\* directions
   - Feature: LAB axis frame overlay
   - Acceptance: LAB render shows persistent axis geometry that communicates all three directions and does not obstruct marker visibility
 
-- [ ] CODE: Render the sRGB boundary as an embedded hull within the LAB panel using LAB-space positions
+- [x] CODE: Render the sRGB boundary as an embedded hull within the LAB panel using LAB-space positions
   - Feature: sRGB-in-LAB embedded hull
   - Acceptance: LAB panel includes a distinct sRGB subset boundary mesh derived from sRGB boundary samples mapped into LAB coordinates
 
-- [ ] CODE: Tune visual hierarchy between LAB reference boundary and embedded sRGB hull
+- [x] CODE: Tune visual hierarchy between LAB reference boundary and embedded sRGB hull
   - Feature: Boundary contrast hierarchy
   - Acceptance: sRGB hull remains clearly readable (edge + faint fill) while outer LAB reference boundary remains visible but visually subordinate
 
-- [ ] CODE: Add a non-colour-only cue to the embedded sRGB hull presentation in LAB view
+- [x] CODE: Add a non-colour-only cue to the embedded sRGB hull presentation in LAB view
   - Feature: Accessibility-safe hull differentiation
   - Acceptance: Embedded sRGB boundary remains distinguishable from surrounding LAB-only regions under grayscale simulation or reduced colour perception
 
-- [ ] TASK: Update LAB card microcopy/legend to explain the axis frame and embedded hull semantics
+- [x] TASK: Update LAB card microcopy/legend to explain the axis frame and embedded hull semantics
   - Acceptance: LAB description identifies axes as L*/a*/b\* directions and labels the embedded sRGB hull as a subset boundary
 
-- [ ] TASK: Add targeted tests for LAB-view geometry composition
+- [x] TASK: Add targeted tests for LAB-view geometry composition
   - Acceptance: Tests assert LAB view composition includes both reference boundary and embedded sRGB boundary layers without depending on renderer-internal implementation details
 
-- [ ] TASK: Add visual regression or snapshot coverage for LAB boundary/hull distinguishability
+- [x] TASK: Add visual regression or snapshot coverage for LAB boundary/hull distinguishability
   - Acceptance: Test artifacts catch accidental loss of axis cues or sRGB hull contrast in the LAB panel
 
 ---

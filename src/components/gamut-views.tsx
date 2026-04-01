@@ -36,6 +36,7 @@ import {
   classifyLabGridCells,
   getCameraKeyAction,
   getKeyboardBindingRows,
+  getLabAxisDefinitions,
   getMarkerPosition,
   partitionByGamut,
   toLabScenePosition,
@@ -64,6 +65,11 @@ interface ViewDefinition {
 }
 
 const CONVEX_MIN_POINTS = 4;
+const LAB_AXIS_OPACITY = 0.8;
+const LAB_IN_SRGB_MESH_OPACITY = 0.12;
+const LAB_SRGB_HULL_EDGE_COLOR = "#93c5fd";
+const LAB_SRGB_HULL_EDGE_OPACITY = 0.85;
+const LAB_SRGB_HULL_FILL_OPACITY = 0.3;
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 100;
 const CAMERA_FOV = 50;
@@ -149,6 +155,30 @@ const createSrgbMeshGroup = (): Group => {
   return group;
 };
 
+const createLabAxisGroup = (): Group => {
+  const group = new Group();
+
+  for (const axis of getLabAxisDefinitions()) {
+    const geometry = new BufferGeometry();
+    const from = toLabScenePosition(axis.from);
+    const to = toLabScenePosition(axis.to);
+
+    geometry.setAttribute("position", new Float32BufferAttribute([...from, ...to], 3));
+    group.add(
+      new LineSegments(
+        geometry,
+        new LineBasicMaterial({
+          color: new Color(axis.color),
+          opacity: LAB_AXIS_OPACITY,
+          transparent: true,
+        }),
+      ),
+    );
+  }
+
+  return group;
+};
+
 const createLabGroup = (): Group => {
   const group = new Group();
   const points = labVisibleGamutPoints(LIGHTNESS_SLICES, HUE_STEPS);
@@ -177,7 +207,7 @@ const createLabGroup = (): Group => {
         inGeo,
         new MeshPhongMaterial({
           color: new Color("#60a5fa"),
-          opacity: 0.65,
+          opacity: LAB_IN_SRGB_MESH_OPACITY,
           side: DoubleSide,
           transparent: true,
         }),
@@ -209,6 +239,34 @@ const createLabGroup = (): Group => {
       ),
     );
   }
+
+  const srgbPoints = srgbGamutPoints(SRGB_BOUNDARY_SAMPLES);
+  const srgbVectors = srgbPoints.map((p) => normalizeToVector3(toLabScenePosition(p)));
+  const srgbGeo = new ConvexGeometry(srgbVectors);
+
+  group.add(
+    new Mesh(
+      srgbGeo,
+      new MeshPhongMaterial({
+        color: new Color("#3b82f6"),
+        opacity: LAB_SRGB_HULL_FILL_OPACITY,
+        side: DoubleSide,
+        transparent: true,
+      }),
+    ),
+  );
+  group.add(
+    new LineSegments(
+      new EdgesGeometry(srgbGeo),
+      new LineBasicMaterial({
+        color: new Color(LAB_SRGB_HULL_EDGE_COLOR),
+        opacity: LAB_SRGB_HULL_EDGE_OPACITY,
+        transparent: true,
+      }),
+    ),
+  );
+
+  group.add(createLabAxisGroup());
 
   return group;
 };
@@ -525,7 +583,7 @@ const VIEW_DEFINITIONS: ViewDefinition[] = [
   },
   {
     description:
-      "Human-visible reference coordinate space. sRGB and CMYK are subsets embedded within this boundary.",
+      "Human-visible reference coordinate space. Axes show L* (lightness), a* (green\u2013red), and b* (blue\u2013yellow) directions. The blue hull marks the sRGB subset boundary embedded within the outer visible-gamut surface.",
     mode: "LAB",
     title: "Human-visible L*a*b* boundary",
   },
