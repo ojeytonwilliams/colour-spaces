@@ -6,12 +6,12 @@ interface Topic {
 
 const TOPICS: Topic[] = [
   {
-    body: "A colour space is a defined model for representing colour as numbers. Different spaces suit different purposes: sRGB encodes colour for screens, CMYK for printing, and CIE L*a*b* for measuring how humans perceive colour. Choosing the right colour space is essential when colour must move accurately from one device or medium to another.",
+    body: "A colour space is a coordinate system — a defined model that assigns numbers to colours. Different coordinate systems suit different purposes: sRGB encodes colour for screens, CMYK for printing, and CIE L*a*b* for measuring perceived colour differences. Choosing the right colour space is essential when colour must move accurately from one device or medium to another.",
     heading: "What is a colour space?",
     id: "colour-space",
   },
   {
-    body: "A gamut is the complete range of colours that a device, colour space, or process can capture or reproduce. The visible gamut is the full set of colours a typical human eye can distinguish. The sRGB gamut is a well-defined subset of that visible range, designed to match the phosphors of consumer displays.",
+    body: "A gamut is the subset of visible colours that a colour space or device can represent. Different spaces cover different subsets: sRGB's gamut reflects the phosphors of consumer displays, while CMYK's gamut reflects the limits of printer inks. Colours outside a device's gamut cannot be reproduced faithfully and must be mapped to the nearest representable point.",
     heading: "What is a gamut?",
     id: "gamut",
   },

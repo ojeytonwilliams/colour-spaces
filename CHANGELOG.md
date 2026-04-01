@@ -1,3 +1,12 @@
+## [1.10.0] - 2026-04-01
+
+### Phase 6 — Education Copy and UX Coherence
+
+- Updated `VIEW_DEFINITIONS` card descriptions in `gamut-views.tsx`: sRGB card now reads "sRGB is a coordinate system for screens. The unit cube shows the gamut — the subset of visible colours it can represent."; CMYK card now reads "CMYK is a coordinate system for print. K=0 and K=50% slices show the gamut — the printable colour subset."; LAB card description updated to include "coordinate space" in the text
+- Updated `panel-content.ts` "colour-space" topic body to introduce CIE L\*a\*b\* and sRGB as "coordinate systems" rather than "models"; updated "gamut" topic body to frame gamuts as "the subset of visible colours a colour space can represent" and to note colours outside the gamut must be "mapped to the nearest representable point"
+- Added inline `<p className="gamut-explainer">` between the picker controls and the gamut grid in `GamutViews`; visible at all times without opening the side panel; explains in two sentences that each space is a coordinate system, its gamut is a subset, and out-of-gamut selections are mapped to the nearest representable point
+- Added `.gamut-explainer` CSS to `index.astro`: muted slate text, 0.9 rem font, 1.5 line-height
+
 ## [1.9.0] - 2026-04-01
 
 ### Phase 5 — Out-of-Gamut Rendering Completion

@@ -518,18 +518,20 @@ const GamutView = ({ canonical, description, mode, title }: GamutViewProps): Rea
 
 const VIEW_DEFINITIONS: ViewDefinition[] = [
   {
-    description: "Interactive unit cube with per-vertex sRGB colouring.",
+    description:
+      "sRGB is a coordinate system for screens. The unit cube shows the gamut — the subset of visible colours it can represent.",
     mode: "SRGB",
     title: "sRGB gamut",
   },
   {
     description:
-      "Human-visible reference space. sRGB and CMYK are subsets embedded within this boundary.",
+      "Human-visible reference coordinate space. sRGB and CMYK are subsets embedded within this boundary.",
     mode: "LAB",
     title: "Human-visible L*a*b* boundary",
   },
   {
-    description: "Projected CMYK gamut hulls for K=0 and K=50%.",
+    description:
+      "CMYK is a coordinate system for print. K=0 and K=50% slices show the gamut — the printable colour subset.",
     mode: "CMYK",
     title: "CMYK K-slices",
   },
@@ -565,6 +567,11 @@ const GamutViews = (): ReactElement => {
           Colour theory
         </button>
       </div>
+      <p className="gamut-explainer">
+        Each colour space is a coordinate system; its gamut is the subset of visible colours it can
+        represent. A colour selected in one space may fall outside another&apos;s gamut, so values
+        are mapped to the nearest representable point.
+      </p>
       <div className="gamut-layout">
         {VIEW_DEFINITIONS.map((view) => (
           <GamutView

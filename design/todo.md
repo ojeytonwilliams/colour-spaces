@@ -75,10 +75,10 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 6 — Education Copy and UX Coherence (F4)
 
-- [ ] TASK: Update in-app labels/help text to emphasize “spaces are coordinate systems; gamuts are representable subsets”
+- [x] TASK: Update in-app labels/help text to emphasize “spaces are coordinate systems; gamuts are representable subsets”
   - Acceptance: Gamut card headers, panel copy, and legends use consistent terminology aligned with updated PRD wording
 
-- [ ] TASK: Add a concise inline explainer near views describing why one selected colour can map differently across spaces
+- [x] TASK: Add a concise inline explainer near views describing why one selected colour can map differently across spaces
   - Acceptance: Explainer is visible without opening the side panel and references gamut limits in one to two sentences
 
 ---
