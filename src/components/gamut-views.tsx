@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from "react";
 import {
-  BufferAttribute,
   BufferGeometry,
   Color,
   DirectionalLight,
@@ -29,12 +28,10 @@ import {
   canonicalFromSrgb,
   cmykKSlicePoints,
   isOutOfGamut,
-  labVisibleGamutPoints,
   srgbGamutPoints,
 } from "../lib/colour-engine.js";
 import type { CanonicalColour, GamutSpace } from "../lib/colour-engine.js";
 import {
-  classifyLabGridCells,
   getCameraKeyAction,
   getKeyboardBindingRows,
   getLabAxisDefinitions,
@@ -67,7 +64,6 @@ interface ViewDefinition {
 
 const CONVEX_MIN_POINTS = 4;
 const LAB_AXIS_OPACITY = 0.8;
-const LAB_IN_SRGB_MESH_OPACITY = 0.12;
 const LAB_SRGB_HULL_EDGE_COLOR = "#93c5fd";
 const LAB_SRGB_HULL_EDGE_OPACITY = 0.85;
 const LAB_SRGB_HULL_FILL_OPACITY = 0.3;
@@ -82,8 +78,6 @@ const CMYK_SAMPLE_COUNT = 5;
 const DEFAULT_COLOUR = "#e63946";
 const LIGHT_INTENSITY_FILL = 0.5;
 const LIGHT_INTENSITY_KEY = 0.8;
-const LIGHTNESS_SLICES = 16;
-const HUE_STEPS = 48;
 const MARKER_RADIUS = 0.04;
 const MARKER_SEGMENTS = 16;
 const SCENE_BACKGROUND = "#0b1020";
@@ -116,7 +110,7 @@ const getGamutSpace = (mode: GamutViewMode): GamutSpace => {
     }
 
     case "LAB": {
-      return "LAB_VISIBLE";
+      return "SRGB";
     }
 
     case "SRGB": {
@@ -183,65 +177,6 @@ const createLabAxisGroup = (): Group => {
 
 const createLabGroup = (): Group => {
   const group = new Group();
-  const points = labVisibleGamutPoints(LIGHTNESS_SLICES, HUE_STEPS);
-  const positions: number[] = [];
-
-  for (const point of points) {
-    const [x, y, z] = toLabScenePosition(point);
-
-    positions.push(x, y, z);
-  }
-
-  const { inSrgbIndices, outSrgbIndices } = classifyLabGridCells(
-    points,
-    LIGHTNESS_SLICES,
-    HUE_STEPS,
-  );
-
-  if (inSrgbIndices.length > 0) {
-    const inGeo = new BufferGeometry();
-
-    inGeo.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
-    inGeo.setIndex(inSrgbIndices);
-    inGeo.computeVertexNormals();
-    group.add(
-      new Mesh(
-        inGeo,
-        new MeshPhongMaterial({
-          color: new Color("#60a5fa"),
-          opacity: LAB_IN_SRGB_MESH_OPACITY,
-          side: DoubleSide,
-          transparent: true,
-        }),
-      ),
-    );
-  }
-
-  if (outSrgbIndices.length > 0) {
-    const outGeo = new BufferGeometry();
-
-    outGeo.setAttribute("position", new BufferAttribute(new Float32Array(positions), 3));
-    outGeo.setIndex(outSrgbIndices);
-    outGeo.computeVertexNormals();
-    group.add(
-      new Mesh(
-        outGeo,
-        new MeshPhongMaterial({
-          color: new Color("#475569"),
-          opacity: 0.35,
-          side: DoubleSide,
-          transparent: true,
-        }),
-      ),
-    );
-    group.add(
-      new LineSegments(
-        new EdgesGeometry(outGeo),
-        new LineBasicMaterial({ color: new Color("#64748b"), opacity: 0.6, transparent: true }),
-      ),
-    );
-  }
-
   const srgbPoints = srgbGamutPoints(SRGB_BOUNDARY_SAMPLES);
   const srgbVectors = srgbPoints.map((p) => normalizeToVector3(toLabScenePosition(p)));
   const srgbGeo = new ConvexGeometry(srgbVectors);
@@ -585,9 +520,9 @@ const VIEW_DEFINITIONS: ViewDefinition[] = [
   },
   {
     description:
-      "Human-visible reference coordinate space. Axes show L* (lightness), a* (green\u2013red), and b* (blue\u2013yellow) directions. The blue hull marks the sRGB subset boundary embedded within the outer visible-gamut surface.",
+      "CIE L*a*b* coordinate space. Axes show L* (lightness), a* (green\u2013red), and b* (blue\u2013yellow) directions. The blue hull is the sRGB gamut as a 3D subset within this space.",
     mode: "LAB",
-    title: "Human-visible L*a*b* boundary",
+    title: "sRGB gamut in L*a*b* coordinates",
   },
   {
     description:

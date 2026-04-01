@@ -1,3 +1,14 @@
+## [1.12.0] - 2026-04-01
+
+### Phase 8 — Defer Human-Visible Boundary Approximation
+
+- Removed approximate human-visible LAB boundary mesh from `createLabGroup()` in `gamut-views.tsx`; the LAB view now shows only the sRGB convex hull (blue fill + EdgeGeometry wireframe) and the L\*/a\*/b\* axis frame
+- Removed `labVisibleGamutPoints` import and `classifyLabGridCells` import from `gamut-views.tsx`; removed `LIGHTNESS_SLICES`, `HUE_STEPS`, and `LAB_IN_SRGB_MESH_OPACITY` constants that were only used by the removed boundary code; removed `BufferAttribute` Three.js import
+- Changed `getGamutSpace("LAB")` to return `"SRGB"` (was `"LAB_VISIBLE"`); the LAB view gamut-status badge now reflects whether the selected colour is within the sRGB hull shown in the view
+- Updated LAB card title from `"Human-visible L*a*b* boundary"` to `"sRGB gamut in L*a*b* coordinates"` and description to match; removed reference to outer visible-gamut surface
+- Narrowed `LabViewLayerId` union to `"AXIS_FRAME" | "SRGB_HULL"`; removed `"LAB_REFERENCE_BOUNDARY"` entry from `LAB_VIEW_LAYER_IDS` and its associated composition test in `gamut-view-utils.test.ts`
+- `labVisibleGamutPoints` and `classifyLabGridCells` remain exported and unit-tested in their source modules; they are deferred from active rendering use pending acquisition of validated real boundary data
+
 ## [1.11.0] - 2026-04-01
 
 ### Phase 7 — LAB Cartesian Frame + Embedded sRGB Hull Visibility

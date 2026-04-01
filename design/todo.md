@@ -112,7 +112,12 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ---
 
-## Phase 8 — Validation and Release Readiness
+## Phase 8 — Defer Human-Visible Boundary Approximation
+
+- [x] TASK: Remove approximate LAB-visible boundary rendering from product scope and implementation plan
+  - Acceptance: TODO/plan no longer treats approximate human-visible rendering as an MVP requirement; remaining work references only sRGB and CMYK visualizations
+
+## Phase 9 — Validation and Release Readiness
 
 - [ ] TASK: Add focused integration tests for the new picker model, clipped/out-of-gamut workflows, and LAB embedded-hull visibility paths
   - Acceptance: Tests cover at least one in-sRGB and one out-of-sRGB selection path from each picker mode, plus one LAB-view case asserting presence of both reference and embedded boundary layers

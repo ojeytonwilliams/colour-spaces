@@ -1,7 +1,7 @@
 import { isInSrgbGamut } from "./colour-engine.js";
 import type { CanonicalColour, LabColor } from "./colour-engine.js";
 
-type LabViewLayerId = "AXIS_FRAME" | "LAB_REFERENCE_BOUNDARY" | "SRGB_HULL";
+type LabViewLayerId = "AXIS_FRAME" | "SRGB_HULL";
 
 interface LabAxisDefinition {
   color: string;
@@ -171,7 +171,7 @@ const LAB_AXIS_DEFINITIONS: LabAxisDefinition[] = [
   },
 ];
 
-const LAB_VIEW_LAYER_IDS: LabViewLayerId[] = ["LAB_REFERENCE_BOUNDARY", "SRGB_HULL", "AXIS_FRAME"];
+const LAB_VIEW_LAYER_IDS: LabViewLayerId[] = ["SRGB_HULL", "AXIS_FRAME"];
 
 const getLabAxisDefinitions = (): LabAxisDefinition[] => LAB_AXIS_DEFINITIONS;
 

@@ -177,10 +177,6 @@ describe(getLabAxisDefinitions, () => {
 });
 
 describe("lab view layer composition", () => {
-  it("includes a reference boundary layer", () => {
-    expect(getLabViewLayerIds()).toContain("LAB_REFERENCE_BOUNDARY");
-  });
-
   it("includes an embedded sRGB hull layer", () => {
     expect(getLabViewLayerIds()).toContain("SRGB_HULL");
   });
