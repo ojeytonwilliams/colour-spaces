@@ -41,8 +41,6 @@ type SrgbInput = SrgbColor | string;
 const CHANNEL_MAX = 1;
 const CHANNEL_MIN = 0;
 const DEFAULT_K_SLICE_SAMPLES = 8;
-const DEFAULT_LAB_HUE_STEPS = 48;
-const DEFAULT_LAB_LIGHTNESS_SLICES = 11;
 const DEFAULT_SRGB_BOUNDARY_SAMPLES = 8;
 const EPSILON = 1e-4;
 const LAB_LIGHTNESS_MAX = 100;
@@ -50,7 +48,6 @@ const LAB_LIGHTNESS_MIN = 0;
 const LAB_VISIBLE_CHROMA_EXPONENT = 0.85;
 const LAB_VISIBLE_MAX_CHROMA = 220;
 const MIN_SAMPLE_COUNT = 2;
-const RADIAN_CIRCLE = Math.PI * 2;
 
 const toLab65 = converter("lab65");
 const toLinearRgb = converter("lrgb");
@@ -361,33 +358,6 @@ const srgbGamutPoints = (samples = DEFAULT_SRGB_BOUNDARY_SAMPLES): LabColor[] =>
   return points;
 };
 
-const labVisibleGamutPoints = (
-  lightnessSlices = DEFAULT_LAB_LIGHTNESS_SLICES,
-  hueSteps = DEFAULT_LAB_HUE_STEPS,
-): LabColor[] => {
-  const lightnessSampleCount = normalizeSampleCount(lightnessSlices, "lightnessSlices");
-  const hueSampleCount = normalizeSampleCount(hueSteps, "hueSteps");
-  const maxLightnessIndex = lightnessSampleCount - 1;
-  const points: LabColor[] = [];
-
-  for (let lightnessIndex = 0; lightnessIndex < lightnessSampleCount; lightnessIndex += 1) {
-    const lightness = (LAB_LIGHTNESS_MAX * lightnessIndex) / maxLightnessIndex;
-    const maxChroma = chromaForVisibleLabLightness(lightness);
-
-    for (let hueIndex = 0; hueIndex < hueSampleCount; hueIndex += 1) {
-      const hue = (RADIAN_CIRCLE * hueIndex) / hueSampleCount;
-
-      points.push({
-        a: maxChroma * Math.cos(hue),
-        b: maxChroma * Math.sin(hue),
-        l: lightness,
-      });
-    }
-  }
-
-  return points;
-};
-
 const cmykKSlicePoints = (key: number, samples = DEFAULT_K_SLICE_SAMPLES): LabColor[] => {
   const keyValue = assertFinite(key, "k");
 
@@ -433,7 +403,6 @@ export {
   isOutOfGamut,
   labToSrgb,
   labToSrgbMapped,
-  labVisibleGamutPoints,
   srgbGamutPoints,
   srgbToCmyk,
   srgbToLab,

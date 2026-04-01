@@ -1,3 +1,15 @@
+## [1.12.1] - 2026-04-01
+
+### Refactor — Dead Code Removal and Structural Cleanup
+
+- Deleted `classifyLabGridCells`, `createGridSurfaceIndices`, and `LabGridClassification` from `gamut-view-utils.ts`; removed their exports and all associated tests — these were only used by the removed LAB reference boundary feature
+- Deleted `labVisibleGamutPoints` from `colour-engine.ts`; removed its export, its tests, and the three constants (`DEFAULT_LAB_HUE_STEPS`, `DEFAULT_LAB_LIGHTNESS_SLICES`, `RADIAN_CIRCLE`) that were only used by it
+- Deleted `LabViewLayerId`, `LAB_VIEW_LAYER_IDS`, and `getLabViewLayerIds()` from `gamut-view-utils.ts`; removed their exports and the two `getLabViewLayerIds()` tests; moved the axis-definitions snapshot test into `describe(getLabAxisDefinitions, ...)`
+- Extracted `createSrgbConvexGeometry()` in `gamut-views.tsx` to eliminate the three-line sRGB convex-hull construction duplicated in `createLabGroup()` and `createCmykGroup()`
+- Renamed `normalizeToVector3` → `tupleToVector3` in `gamut-views.tsx` to accurately describe the function (converts a coordinate tuple to a `Vector3`; does not normalize to unit length)
+- Added named constants `CMYK_IN_SRGB_FILL_OPACITY`, `CMYK_OUT_SRGB_FILL_OPACITY`, `CMYK_OUT_SRGB_EDGE_OPACITY` in `gamut-views.tsx` to replace bare opacity literals in `addSegmentedCmykSlice`
+- Added Three.js geometry and material disposal in the `useEffect` cleanup in `gamut-views.tsx`; scene is traversed on each mode-change unmount to call `.dispose()` on all `Mesh`, `LineSegments`, and `Line` objects, preventing GPU memory leaks
+
 ## [1.12.0] - 2026-04-01
 
 ### Phase 8 — Defer Human-Visible Boundary Approximation

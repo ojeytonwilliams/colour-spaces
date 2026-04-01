@@ -7,7 +7,6 @@ import {
   isOutOfGamut,
   labToSrgb,
   labToSrgbMapped,
-  labVisibleGamutPoints,
   srgbGamutPoints,
   srgbToCmyk,
   srgbToLab,
@@ -95,18 +94,6 @@ describe("colour-engine", () => {
     expect(firstPoint).toBeDefined();
     expect(firstPoint?.l).toBeGreaterThanOrEqual(0);
     expect(firstPoint?.l).toBeLessThanOrEqual(100);
-  });
-
-  it("samples a visible lab gamut surface larger than sRGB in at least one region", () => {
-    const srgbPoints = srgbGamutPoints(10);
-    const visiblePoints = labVisibleGamutPoints(10, 36);
-
-    const srgbMaxChroma = Math.max(...srgbPoints.map((point) => Math.hypot(point.a, point.b)));
-    const visibleMaxChroma = Math.max(
-      ...visiblePoints.map((point) => Math.hypot(point.a, point.b)),
-    );
-
-    expect(visibleMaxChroma).toBeGreaterThan(srgbMaxChroma);
   });
 
   // Regression: isOutOfGamut truth table — freeze current per-space classification

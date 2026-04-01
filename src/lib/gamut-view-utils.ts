@@ -1,8 +1,6 @@
 import { isInSrgbGamut } from "./colour-engine.js";
 import type { CanonicalColour, LabColor } from "./colour-engine.js";
 
-type LabViewLayerId = "AXIS_FRAME" | "SRGB_HULL";
-
 interface LabAxisDefinition {
   color: string;
   from: LabColor;
@@ -29,11 +27,6 @@ interface KeyboardBindingRow {
 interface LabGamutPartition {
   inSrgb: LabColor[];
   outSrgb: LabColor[];
-}
-
-interface LabGridClassification {
-  inSrgbIndices: number[];
-  outSrgbIndices: number[];
 }
 
 const LAB_AXIS_SCALE = 100;
@@ -72,61 +65,6 @@ const partitionByGamut = (points: LabColor[]): LabGamutPartition => {
   }
 
   return { inSrgb, outSrgb };
-};
-
-const classifyLabGridCells = (
-  points: LabColor[],
-  lightnessSlices: number,
-  hueSteps: number,
-): LabGridClassification => {
-  const inSrgb = points.map((p) => isInSrgbGamut(p));
-  const inSrgbIndices: number[] = [];
-  const outSrgbIndices: number[] = [];
-
-  for (let rowIndex = 0; rowIndex < lightnessSlices - 1; rowIndex += 1) {
-    for (let colIndex = 0; colIndex < hueSteps; colIndex += 1) {
-      const nextCol = (colIndex + 1) % hueSteps;
-      const topLeft = rowIndex * hueSteps + colIndex;
-      const topRight = rowIndex * hueSteps + nextCol;
-      const bottomLeft = (rowIndex + 1) * hueSteps + colIndex;
-      const bottomRight = (rowIndex + 1) * hueSteps + nextCol;
-
-      const allInSrgb =
-        (inSrgb[topLeft] ?? false) &&
-        (inSrgb[topRight] ?? false) &&
-        (inSrgb[bottomLeft] ?? false) &&
-        (inSrgb[bottomRight] ?? false);
-
-      if (allInSrgb) {
-        inSrgbIndices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
-      } else {
-        outSrgbIndices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
-      }
-    }
-  }
-
-  return { inSrgbIndices, outSrgbIndices };
-};
-
-const createGridSurfaceIndices = (width: number, height: number): number[] => {
-  if (width < 2 || height < 2) {
-    return [];
-  }
-
-  const indices: number[] = [];
-
-  for (let rowIndex = 0; rowIndex < height - 1; rowIndex += 1) {
-    for (let columnIndex = 0; columnIndex < width - 1; columnIndex += 1) {
-      const topLeft = rowIndex * width + columnIndex;
-      const topRight = topLeft + 1;
-      const bottomLeft = topLeft + width;
-      const bottomRight = bottomLeft + 1;
-
-      indices.push(topLeft, bottomLeft, topRight, topRight, bottomLeft, bottomRight);
-    }
-  }
-
-  return indices;
 };
 
 const getCameraKeyAction = (key: string): CameraKeyAction | undefined => CAMERA_KEY_ACTIONS[key];
@@ -171,11 +109,7 @@ const LAB_AXIS_DEFINITIONS: LabAxisDefinition[] = [
   },
 ];
 
-const LAB_VIEW_LAYER_IDS: LabViewLayerId[] = ["SRGB_HULL", "AXIS_FRAME"];
-
 const getLabAxisDefinitions = (): LabAxisDefinition[] => LAB_AXIS_DEFINITIONS;
-
-const getLabViewLayerIds = (): LabViewLayerId[] => LAB_VIEW_LAYER_IDS;
 
 const toLabScenePosition = (lab: LabColor): [number, number, number] => [
   lab.a / LAB_AXIS_SCALE,
@@ -184,12 +118,9 @@ const toLabScenePosition = (lab: LabColor): [number, number, number] => [
 ];
 
 export {
-  classifyLabGridCells,
-  createGridSurfaceIndices,
   getCameraKeyAction,
   getKeyboardBindingRows,
   getLabAxisDefinitions,
-  getLabViewLayerIds,
   getMarkerPosition,
   partitionByGamut,
   toLabScenePosition,
@@ -200,6 +131,4 @@ export type {
   KeyboardBindingRow,
   LabAxisDefinition,
   LabGamutPartition,
-  LabGridClassification,
-  LabViewLayerId,
 };

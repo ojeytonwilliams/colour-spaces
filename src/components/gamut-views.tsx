@@ -19,6 +19,7 @@ import {
   Vector3,
   WebGLRenderer,
 } from "three";
+import type { Material } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
 import { ColourReadout } from "./colour-readout.js";
@@ -73,7 +74,10 @@ const CAMERA_FOV = 50;
 const CAMERA_ROTATION_STEP = 0.12;
 const CAMERA_ZOOM_IN_SCALE = 0.92;
 const CAMERA_ZOOM_OUT_SCALE = 1.08;
+const CMYK_IN_SRGB_FILL_OPACITY = 0.3;
 const CMYK_K50 = 0.5;
+const CMYK_OUT_SRGB_EDGE_OPACITY = 0.6;
+const CMYK_OUT_SRGB_FILL_OPACITY = 0.25;
 const CMYK_SAMPLE_COUNT = 5;
 const DEFAULT_COLOUR = "#e63946";
 const LIGHT_INTENSITY_FILL = 0.5;
@@ -100,7 +104,7 @@ const CUBE_INDICES = [
   0, 7, 4,
 ];
 
-const normalizeToVector3 = (position: [number, number, number]): Vector3 =>
+const tupleToVector3 = (position: [number, number, number]): Vector3 =>
   new Vector3(position[0], position[1], position[2]);
 
 const getGamutSpace = (mode: GamutViewMode): GamutSpace => {
@@ -150,6 +154,13 @@ const createSrgbMeshGroup = (): Group => {
   return group;
 };
 
+const createSrgbConvexGeometry = (): ConvexGeometry => {
+  const srgbPoints = srgbGamutPoints(SRGB_BOUNDARY_SAMPLES);
+  const srgbVectors = srgbPoints.map((p) => tupleToVector3(toLabScenePosition(p)));
+
+  return new ConvexGeometry(srgbVectors);
+};
+
 const createLabAxisGroup = (): Group => {
   const group = new Group();
 
@@ -177,9 +188,7 @@ const createLabAxisGroup = (): Group => {
 
 const createLabGroup = (): Group => {
   const group = new Group();
-  const srgbPoints = srgbGamutPoints(SRGB_BOUNDARY_SAMPLES);
-  const srgbVectors = srgbPoints.map((p) => normalizeToVector3(toLabScenePosition(p)));
-  const srgbGeo = new ConvexGeometry(srgbVectors);
+  const srgbGeo = createSrgbConvexGeometry();
 
   group.add(
     new Mesh(
@@ -213,14 +222,14 @@ const addSegmentedCmykSlice = (group: Group, kValue: number, inColor: string): v
   const { inSrgb, outSrgb } = partitionByGamut(points);
 
   if (inSrgb.length >= CONVEX_MIN_POINTS) {
-    const vectors = inSrgb.map((p) => normalizeToVector3(toLabScenePosition(p)));
+    const vectors = inSrgb.map((p) => tupleToVector3(toLabScenePosition(p)));
 
     group.add(
       new Mesh(
         new ConvexGeometry(vectors),
         new MeshPhongMaterial({
           color: new Color(inColor),
-          opacity: 0.3,
+          opacity: CMYK_IN_SRGB_FILL_OPACITY,
           side: DoubleSide,
           transparent: true,
         }),
@@ -229,7 +238,7 @@ const addSegmentedCmykSlice = (group: Group, kValue: number, inColor: string): v
   }
 
   if (outSrgb.length >= CONVEX_MIN_POINTS) {
-    const vectors = outSrgb.map((p) => normalizeToVector3(toLabScenePosition(p)));
+    const vectors = outSrgb.map((p) => tupleToVector3(toLabScenePosition(p)));
     const outGeo = new ConvexGeometry(vectors);
 
     group.add(
@@ -237,7 +246,7 @@ const addSegmentedCmykSlice = (group: Group, kValue: number, inColor: string): v
         outGeo,
         new MeshPhongMaterial({
           color: new Color("#475569"),
-          opacity: 0.25,
+          opacity: CMYK_OUT_SRGB_FILL_OPACITY,
           side: DoubleSide,
           transparent: true,
         }),
@@ -246,7 +255,11 @@ const addSegmentedCmykSlice = (group: Group, kValue: number, inColor: string): v
     group.add(
       new LineSegments(
         new EdgesGeometry(outGeo),
-        new LineBasicMaterial({ color: new Color("#64748b"), opacity: 0.6, transparent: true }),
+        new LineBasicMaterial({
+          color: new Color("#64748b"),
+          opacity: CMYK_OUT_SRGB_EDGE_OPACITY,
+          transparent: true,
+        }),
       ),
     );
   }
@@ -256,9 +269,7 @@ const createCmykGroup = (): Group => {
   const group = new Group();
 
   // Reference mesh showing the sRGB gamut extent in L*a*b* space
-  const srgbPoints = srgbGamutPoints(SRGB_BOUNDARY_SAMPLES);
-  const srgbVectors = srgbPoints.map((p) => normalizeToVector3(toLabScenePosition(p)));
-  const srgbGeo = new ConvexGeometry(srgbVectors);
+  const srgbGeo = createSrgbConvexGeometry();
 
   group.add(
     new Mesh(
@@ -441,6 +452,20 @@ const GamutView = ({ canonical, description, mode, title }: GamutViewProps): Rea
     return () => {
       window.cancelAnimationFrame(animationFrameId);
       window.removeEventListener("resize", resize);
+      scene.traverse((object) => {
+        if (object instanceof Mesh || object instanceof LineSegments || object instanceof Line) {
+          const geo = object.geometry as BufferGeometry;
+          geo.dispose();
+          const mat = object.material as Material | Material[];
+          if (Array.isArray(mat)) {
+            for (const m of mat) {
+              m.dispose();
+            }
+          } else {
+            mat.dispose();
+          }
+        }
+      });
       controls.dispose();
       renderer.dispose();
       runtimeRef.current = null;

@@ -1,6 +1,6 @@
 // Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
 
-exports[`lab view layer composition > axis definitions match the expected snapshot 1`] = `
+exports[`getLabAxisDefinitions > axis definitions match the expected snapshot 1`] = `
 [
   {
     "color": "#4ade80",
