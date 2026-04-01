@@ -26,7 +26,9 @@ A browser-based educational tool for developers and students to learn what colou
 **F1 — 3D Gamut Visualization**
 
 - Display an interactive 3D gamut for sRGB (unit cube in RGB space)
-- Display an interactive 3D human-visible reference boundary rendered in CIE L*a*b\* coordinates
+- Display an interactive 3D human-visible reference boundary rendered in Cartesian CIE L*a*b\* coordinates (axes: L*, a*, b\*)
+- In the CIE L*a*b\* view, render the sRGB boundary as an embedded hull (subset boundary) inside the human-visible reference
+- Style the embedded sRGB hull for high visibility (wireframe edge plus faint fill) while preserving independent styling of the outer human-visible boundary
 - Display CMYK gamut as two K-slices (K=0 and K=50%) projected into L*a*b\* space
 - All three visualizations are shown side-by-side on the same page
 - Each gamut can be rotated and zoomed independently via mouse/touch
@@ -43,6 +45,7 @@ A browser-based educational tool for developers and students to learn what colou
 **F3 — Out-of-Gamut Highlighting**
 
 - Regions of the human-visible reference and CMYK gamut that fall outside sRGB are rendered with a distinct visual treatment (e.g. desaturated or hatched)
+- The sRGB embedded hull remains visually distinguishable from surrounding out-of-sRGB regions in the CIE L*a*b\* view under both colour and grayscale perception
 - When a user picks a colour, an indicator shows whether it is out of gamut for each space
 - Out-of-gamut indicators use both colour and a secondary visual cue (shape or pattern) so they are not colour-dependent only
 
@@ -58,7 +61,9 @@ A browser-based educational tool for developers and students to learn what colou
 
 - **Reference RGB space**: sRGB (IEC 61966-2-1), D65 white point
 - **Embedding space**: CIE L*a*b\* using D65 illuminant (daylight white point, ~6500K) and the CIE 1931 2° standard observer
+- **Coordinate representation**: all 3D embeddings use Cartesian coordinates in their native axes (sRGB: R/G/B, CIE L*a*b\*: L*/a*/b\*), with per-view scaling only for display fitting
 - **Gamut boundary definition**: a gamut boundary is the edge/surface of a colour-producing model or device after embedding in CIE L*a*b\*; sRGB and CMYK are treated as sub-spaces within a broader human-visible reference set
+- **sRGB-in-LAB representation**: when displayed in the CIE L*a*b\* panel, sRGB is represented as an embedded boundary hull (subset surface), not as a standalone cube in LAB coordinates
 - **sRGB transfer handling**: convert sRGB to linear-light RGB before conversion math; convert back to sRGB encoding for UI display
 - **Conversion ownership**: all colour conversions and gamut checks are implemented behind one dedicated colour-engine module; `culori` is imported only in that module
 - **CMYK model**: device-independent theoretical subtractive model (no ICC profile, no printer calibration, no UCR/GCR)
