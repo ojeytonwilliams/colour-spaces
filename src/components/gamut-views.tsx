@@ -9,6 +9,7 @@ import {
   EdgesGeometry,
   Float32BufferAttribute,
   Group,
+  Line,
   LineBasicMaterial,
   LineSegments,
   Mesh,
@@ -165,10 +166,11 @@ const createLabAxisGroup = (): Group => {
 
     geometry.setAttribute("position", new Float32BufferAttribute([...from, ...to], 3));
     group.add(
-      new LineSegments(
+      new Line(
         geometry,
         new LineBasicMaterial({
           color: new Color(axis.color),
+          depthTest: false,
           opacity: LAB_AXIS_OPACITY,
           transparent: true,
         }),
