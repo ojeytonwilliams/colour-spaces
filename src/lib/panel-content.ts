@@ -26,8 +26,8 @@ const TOPICS: Topic[] = [
     id: "subtractive",
   },
   {
-    body: "CIE L*a*b* is designed to match human visual perception, so equal numerical steps correspond to equal perceived colour differences. The L* axis runs from 0 (black) to 100 (white), while a* encodes the green–red axis and b* the blue–yellow axis. Because it is device-independent, L*a*b* is used as a common reference space when comparing gamuts from different devices.",
-    heading: "CIE L*a*b* — perceptual space",
+    body: "CIE L*a*b* is a coordinate system designed to match human visual perception, so equal numerical steps correspond to equal perceived colour differences. The L* axis runs from 0 (black) to 100 (white), while a* encodes the green–red axis and b* the blue–yellow axis. Because it encompasses all human-perceivable colours, it serves as the embedding reference space within which device gamuts like sRGB and CMYK are compared as subsets.",
+    heading: "CIE L*a*b* — reference coordinate space",
     id: "lab",
   },
   {

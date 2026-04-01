@@ -1,3 +1,11 @@
+## [1.8.1] - 2026-04-01
+
+### Phase 4 — 3D View Semantics Alignment
+
+- Updated LAB card in `gamut-views.tsx`: title changed from "CIE L\*a\*b\* gamut" to "Human-visible L\*a\*b\* boundary"; description now reads "Human-visible reference space. sRGB and CMYK are subsets embedded within this boundary." — frames LAB as the embedding space, not a peer device gamut
+- Updated LAB panel topic in `panel-content.ts`: heading changed to "CIE L\*a\*b\* — reference coordinate space"; body rewritten to describe CIE L\*a\*b\* as a coordinate system that encompasses all human-perceivable colours and serves as the embedding reference within which sRGB and CMYK are compared as subsets
+- Cross-space marker projection (Phase 4 item 2) was completed in Phase 2: `getMarkerPosition` already uses `canonical.lab` directly for LAB and CMYK view markers
+
 ## [1.8.0] - 2026-04-01
 
 ### Phase 3 — Picker Model Alignment

@@ -492,9 +492,10 @@ const VIEW_DEFINITIONS: ViewDefinition[] = [
     title: "sRGB gamut",
   },
   {
-    description: "Approximate visible CIE L*a*b* boundary surface.",
+    description:
+      "Human-visible reference space. sRGB and CMYK are subsets embedded within this boundary.",
     mode: "LAB",
-    title: "CIE L*a*b* gamut",
+    title: "Human-visible L*a*b* boundary",
   },
   {
     description: "Projected CMYK gamut hulls for K=0 and K=50%.",

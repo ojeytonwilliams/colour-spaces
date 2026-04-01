@@ -47,11 +47,11 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 4 — 3D View Semantics Alignment (F1)
 
-- [ ] CODE: Update LAB panel framing to present it as the human-visible reference boundary in CIE L*a*b\* coordinates
+- [x] CODE: Update LAB panel framing to present it as the human-visible reference boundary in CIE L*a*b\* coordinates
   - Feature: Human-visible reference view framing
   - Acceptance: View title/description and legend language consistently describe LAB as the embedding/reference space rather than a peer device gamut
 
-- [ ] CODE: Ensure selected-point rendering uses canonical state projections per view instead of deriving from sRGB hex only
+- [x] CODE: Ensure selected-point rendering uses canonical state projections per view instead of deriving from sRGB hex only
   - Feature: Cross-space marker projection
   - Acceptance: Marker in each view corresponds to the same conceptual colour selection, including selections initiated outside sRGB gamut
 
