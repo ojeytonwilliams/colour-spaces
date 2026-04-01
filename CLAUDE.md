@@ -1,8 +1,6 @@
-# System design builder
+# Colour spaces
 
 ## Project
-
-An HTML5 visual learning game where players build a company website from an empty grid, discover bottlenecks through failure, and learn system design by iterating on a living architecture.
 
 The planning documents (PRD, summary and phased TODO) are in `design/prd.md`, `design/summary.md` and `design/todo.md` respectively.
 
