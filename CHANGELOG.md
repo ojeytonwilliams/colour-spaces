@@ -1,3 +1,11 @@
+## [1.13.1] - 2026-04-01
+
+### Test — ColourSpacePicker component tests
+
+- Added `src/components/colour-space-picker.test.tsx` with 13 tests covering: initial render (three mode tabs, SRGB selected by default, sRGB graph visible on mount), mode switching (LAB/CMYK tabs update aria-selected and show the correct graph, mode switches do not fire onChange), sRGB/LAB/CMYK slider interactions (fireEvent.change asserts the correct channel value is passed to onChange), and pointer-down on the sRGB plane (getBoundingClientRect mocked to give a non-zero rect so coordinates resolve correctly)
+- Installed `@testing-library/react`, `@testing-library/user-event`, `@testing-library/jest-dom`, `jsdom`, `vitest-canvas-mock`; upgraded vitest to 4.1.2
+- Added `vitest.config.ts` (jsdom environment, globals, setupFiles) and `vitest.setup.ts` (imports jest-dom matchers and vitest-canvas-mock)
+
 ## [1.13.0] - 2026-04-01
 
 ### Phase 9 — Dual Comparison Island Layout

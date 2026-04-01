@@ -1,6 +1,6 @@
 {
   "name": "ts-template",
-  "version": "1.13.0",
+  "version": "1.13.1",
   "description": "",
   "keywords": [],
   "license": "BSD-3-Clause",
@@ -33,14 +33,19 @@
     "three": "0.183.2"
   },
   "devDependencies": {
+    "@testing-library/jest-dom": "6.9.1",
+    "@testing-library/react": "16.3.2",
+    "@testing-library/user-event": "14.6.1",
     "@types/three": "0.183.1",
     "husky": "9.1.7",
+    "jsdom": "29.0.1",
     "lint-staged": "16.4.0",
     "oxfmt": "0.42.0",
     "oxlint": "1.57.0",
     "oxlint-tsgolint": "0.17.3",
     "typescript": "5.9.3",
-    "vitest": "4.1.2"
+    "vitest": "4.1.2",
+    "vitest-canvas-mock": "1.1.4"
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx,mjs,cjs}": [

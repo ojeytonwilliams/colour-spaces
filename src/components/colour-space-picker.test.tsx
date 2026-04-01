@@ -1,0 +1,161 @@
+import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { canonicalFromSrgb } from "../lib/colour-engine.js";
+import type { CanonicalColour } from "../lib/colour-engine.js";
+import { ColourSpacePicker } from "./colour-space-picker.js";
+
+// A mid-tone red — all three spaces have non-trivial coordinates.
+const DEFAULT_VALUE = canonicalFromSrgb({ b: 0.2, g: 0.2, r: 0.9 });
+
+type OnChange = (canonical: CanonicalColour) => void;
+
+const makeMock = () => vi.fn<OnChange>();
+
+const renderPicker = (onChange: OnChange = () => {}) =>
+  render(<ColourSpacePicker onChange={onChange} value={DEFAULT_VALUE} />);
+
+describe(ColourSpacePicker, () => {
+  // ── Initial render ────────────────────────────────────────────────────────
+
+  it("renders a tab for each picker mode", () => {
+    renderPicker();
+
+    expect(screen.getAllByRole("tab")).toHaveLength(3);
+  });
+
+  it("starts with the SRGB tab selected", () => {
+    renderPicker();
+
+    expect(screen.getByRole("tab", { name: "SRGB" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows the sRGB graph plane on mount", () => {
+    renderPicker();
+
+    expect(screen.getByRole("application", { name: "sRGB graph" })).toBeInTheDocument();
+  });
+
+  // ── Mode switching ────────────────────────────────────────────────────────
+
+  it("marks the LAB tab as selected after clicking it", async () => {
+    const user = userEvent.setup();
+    renderPicker();
+
+    await user.click(screen.getByRole("tab", { name: "LAB" }));
+
+    expect(screen.getByRole("tab", { name: "LAB" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows the L*a*b* graph after switching to LAB mode", async () => {
+    const user = userEvent.setup();
+    renderPicker();
+
+    await user.click(screen.getByRole("tab", { name: "LAB" }));
+
+    expect(screen.getByRole("application", { name: "CIE L*a*b* graph" })).toBeInTheDocument();
+  });
+
+  it("marks the CMYK tab as selected after clicking it", async () => {
+    const user = userEvent.setup();
+    renderPicker();
+
+    await user.click(screen.getByRole("tab", { name: "CMYK" }));
+
+    expect(screen.getByRole("tab", { name: "CMYK" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows the CMYK graph after switching to CMYK mode", async () => {
+    const user = userEvent.setup();
+    renderPicker();
+
+    await user.click(screen.getByRole("tab", { name: "CMYK" }));
+
+    expect(screen.getByRole("application", { name: "CMYK graph" })).toBeInTheDocument();
+  });
+
+  it("does not call onChange when switching modes", async () => {
+    const onChange = makeMock();
+    const user = userEvent.setup();
+    renderPicker(onChange);
+
+    await user.click(screen.getByRole("tab", { name: "LAB" }));
+    await user.click(screen.getByRole("tab", { name: "CMYK" }));
+    await user.click(screen.getByRole("tab", { name: "SRGB" }));
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  // ── sRGB slider ───────────────────────────────────────────────────────────
+
+  it("calls onChange with updated blue channel when the B slider changes", () => {
+    const onChange = makeMock();
+    renderPicker(onChange);
+
+    fireEvent.change(screen.getByRole("slider", { name: "B" }), { target: { value: "0.5" } });
+
+    expect(onChange.mock.lastCall![0].srgb.b).toBe(0.5);
+  });
+
+  // ── LAB slider ────────────────────────────────────────────────────────────
+
+  it("calls onChange with updated lightness when the L* slider changes", async () => {
+    const onChange = makeMock();
+    const user = userEvent.setup();
+    renderPicker(onChange);
+    await user.click(screen.getByRole("tab", { name: "LAB" }));
+
+    fireEvent.change(screen.getByRole("slider", { name: "L* (luminosity)" }), {
+      target: { value: "75" },
+    });
+
+    expect(onChange.mock.lastCall![0].lab.l).toBe(75);
+  });
+
+  // ── CMYK sliders ──────────────────────────────────────────────────────────
+
+  it("calls onChange with updated cyan when the C slider changes", async () => {
+    const onChange = makeMock();
+    const user = userEvent.setup();
+    renderPicker(onChange);
+    await user.click(screen.getByRole("tab", { name: "CMYK" }));
+
+    fireEvent.change(screen.getByRole("slider", { name: "C" }), { target: { value: "0.4" } });
+
+    expect(onChange.mock.lastCall![0].cmyk.c).toBe(0.4);
+  });
+
+  it("calls onChange with updated black when the K slider changes", async () => {
+    const onChange = makeMock();
+    const user = userEvent.setup();
+    renderPicker(onChange);
+    await user.click(screen.getByRole("tab", { name: "CMYK" }));
+
+    fireEvent.change(screen.getByRole("slider", { name: "K" }), { target: { value: "0.3" } });
+
+    expect(onChange.mock.lastCall![0].cmyk.k).toBe(0.3);
+  });
+
+  // ── Pointer plane ─────────────────────────────────────────────────────────
+
+  it("calls onChange when the sRGB plane receives a pointer down event", () => {
+    const onChange = makeMock();
+    renderPicker(onChange);
+
+    const plane = screen.getByRole("application", { name: "sRGB graph" });
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue({
+      bottom: 100,
+      height: 100,
+      left: 0,
+      right: 100,
+      toJSON: vi.fn(),
+      top: 0,
+      width: 100,
+      x: 0,
+      y: 0,
+    });
+
+    fireEvent.pointerDown(plane, { clientX: 50, clientY: 50 });
+
+    expect(onChange).toHaveBeenCalledOnce();
+  });
+});
