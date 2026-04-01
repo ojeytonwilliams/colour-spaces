@@ -1,3 +1,13 @@
+## [1.14.0] - 2026-04-01
+
+### Feature — Pointer capture for picker drag
+
+- Replaced `makePointerHandlers` with a `usePointerHandlers` hook that uses a `isDragging` ref and the Pointer Events capture API
+- Picker planes now call `setPointerCapture` on pointer down and `releasePointerCapture` on pointer up/cancel, so dragging outside the plane boundary continues to update the selected colour with position clamped to the plane
+- Added `onPointerUp` and `onPointerCancel` handlers to all three picker planes (sRGB, LAB, CMYK)
+- Added pointer capture tests: `setPointerCapture` called with correct pointerId, onChange fires on move after down even when `buttons === 0`, no onChange on move without prior down, no onChange on move after pointer up
+- Added `Element.prototype.setPointerCapture`/`releasePointerCapture` stubs to `vitest.setup.ts` for JSDOM compatibility
+
 ## [1.13.1] - 2026-04-01
 
 ### Test — ColourSpacePicker component tests

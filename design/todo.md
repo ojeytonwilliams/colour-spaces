@@ -155,3 +155,9 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 - [ ] TASK: Perform manual accessibility review of keyboard flow and non-colour-only out-of-gamut cues
   - Acceptance: Full interaction loop is keyboard-operable, and embedded sRGB hull vs surrounding LAB-only region remains understandable without colour perception
+
+## Phase 11 — Pointer Capture for Picker Drag
+
+- [x] CODE: Use pointer capture so picker planes track the pointer when dragged outside the element bounds
+  - Feature: Drag-outside-bounds tracking
+  - Acceptance: Pressing and dragging on any picker plane (sRGB, LAB, CMYK) continues to update the selected colour when the pointer moves outside the picker area; position is clamped to the plane boundary; a pointer move without a prior pointer down does not fire onChange

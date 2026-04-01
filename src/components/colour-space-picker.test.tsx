@@ -7,6 +7,18 @@ import { ColourSpacePicker } from "./colour-space-picker.js";
 // A mid-tone red — all three spaces have non-trivial coordinates.
 const DEFAULT_VALUE = canonicalFromSrgb({ b: 0.2, g: 0.2, r: 0.9 });
 
+const MOCK_RECT: DOMRect = {
+  bottom: 100,
+  height: 100,
+  left: 0,
+  right: 100,
+  toJSON: vi.fn(),
+  top: 0,
+  width: 100,
+  x: 0,
+  y: 0,
+};
+
 type OnChange = (canonical: CanonicalColour) => void;
 
 const makeMock = () => vi.fn<OnChange>();
@@ -142,19 +154,64 @@ describe(ColourSpacePicker, () => {
     renderPicker(onChange);
 
     const plane = screen.getByRole("application", { name: "sRGB graph" });
-    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue({
-      bottom: 100,
-      height: 100,
-      left: 0,
-      right: 100,
-      toJSON: vi.fn(),
-      top: 0,
-      width: 100,
-      x: 0,
-      y: 0,
-    });
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
 
     fireEvent.pointerDown(plane, { clientX: 50, clientY: 50 });
+
+    expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  // ── Pointer capture ────────────────────────────────────────────────────────
+
+  it("calls setPointerCapture with the pointer id on pointer down", () => {
+    renderPicker();
+
+    const plane = screen.getByRole("application", { name: "sRGB graph" });
+    const setCapture = vi.spyOn(plane, "setPointerCapture");
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
+
+    fireEvent.pointerDown(plane, { clientX: 50, clientY: 50, pointerId: 7 });
+
+    expect(setCapture).toHaveBeenCalledWith(7);
+  });
+
+  it("calls onChange on pointer move after pointer down even when buttons is 0", () => {
+    const onChange = makeMock();
+    renderPicker(onChange);
+
+    const plane = screen.getByRole("application", { name: "sRGB graph" });
+    vi.spyOn(plane, "setPointerCapture");
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
+
+    fireEvent.pointerDown(plane, { clientX: 50, clientY: 50 });
+    fireEvent.pointerMove(plane, { buttons: 0, clientX: 75, clientY: 25 });
+
+    expect(onChange).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not call onChange on pointer move without a prior pointer down", () => {
+    const onChange = makeMock();
+    renderPicker(onChange);
+
+    const plane = screen.getByRole("application", { name: "sRGB graph" });
+
+    fireEvent.pointerMove(plane, { clientX: 50, clientY: 50 });
+
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("does not call onChange on pointer move after pointer up", () => {
+    const onChange = makeMock();
+    renderPicker(onChange);
+
+    const plane = screen.getByRole("application", { name: "sRGB graph" });
+    vi.spyOn(plane, "setPointerCapture");
+    vi.spyOn(plane, "releasePointerCapture");
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
+
+    fireEvent.pointerDown(plane, { clientX: 50, clientY: 50, pointerId: 1 });
+    fireEvent.pointerUp(plane, { pointerId: 1 });
+    fireEvent.pointerMove(plane, { clientX: 75, clientY: 25 });
 
     expect(onChange).toHaveBeenCalledOnce();
   });
