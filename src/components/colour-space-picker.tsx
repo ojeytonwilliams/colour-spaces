@@ -5,8 +5,7 @@ import type { CanonicalColour, CmykColor, LabColor } from "../lib/colour-engine.
 import {
   generateCmykPlaneRgba,
   generateLabPlaneRgba,
-  hexToSrgb,
-  srgbToHex,
+  generateSrgbPlaneRgba,
 } from "../lib/colour-picker-utils.js";
 
 interface ColourSpacePickerProps {
@@ -34,6 +33,10 @@ interface CmykPlaneCanvasOptions {
 
 const CMYK_AXIS_MAX = 1;
 const CMYK_AXIS_MIN = 0;
+const SRGB_AXIS_MAX = 1;
+const SRGB_AXIS_MIN = 0;
+const SRGB_PLANE_HEIGHT = 160;
+const SRGB_PLANE_WIDTH = 208;
 const LAB_AXIS_MAX = 127;
 const LAB_AXIS_MIN = -128;
 const LAB_LIGHTNESS_MAX = 100;
@@ -106,19 +109,22 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
   const [mode, setMode] = useState<PickerMode>("SRGB");
   const [labDraft, setLabDraft] = useState<LabColor>(() => value.lab);
   const [cmykDraft, setCmykDraft] = useState<CmykColor>(() => value.cmyk);
-  const [srgbText, setSrgbText] = useState(() => srgbToHex(value.srgb));
+  const [srgbDraft, setSrgbDraft] = useState(() => value.srgb);
   const labCanvasRef = useRef<HTMLCanvasElement>(null);
   const cmykCanvasRef = useRef<HTMLCanvasElement>(null);
+  const srgbCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    setSrgbText(srgbToHex(value.srgb));
-
     if (mode !== "LAB") {
       setLabDraft(value.lab);
     }
 
     if (mode !== "CMYK") {
       setCmykDraft(value.cmyk);
+    }
+
+    if (mode !== "SRGB") {
+      setSrgbDraft(value.srgb);
     }
   }, [mode, value]);
 
@@ -141,6 +147,30 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
 
     drawCmykPlaneCanvas({ canvas, cyan: cmykDraft.c, key: cmykDraft.k });
   }, [cmykDraft.c, cmykDraft.k]);
+
+  useLayoutEffect(() => {
+    const canvas = srgbCanvasRef.current;
+
+    if (canvas === null) {
+      return;
+    }
+
+    const context = canvas.getContext("2d");
+
+    if (context === null) {
+      return;
+    }
+
+    const rgba = generateSrgbPlaneRgba({
+      blue: srgbDraft.b,
+      height: SRGB_PLANE_HEIGHT,
+      width: SRGB_PLANE_WIDTH,
+    });
+    const imageData = context.createImageData(SRGB_PLANE_WIDTH, SRGB_PLANE_HEIGHT);
+
+    imageData.data.set(rgba);
+    context.putImageData(imageData, 0, 0);
+  }, [srgbDraft.b]);
 
   const handleLabPlanePointer = (event: PointerEvent<HTMLDivElement>): void => {
     const point = getRelativePointerPosition(event);
@@ -195,39 +225,93 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
     };
 
   const renderSrgbPicker = (): ReactElement => {
-    const swatchHex = srgbToHex(value.srgb);
+    const markerLeft = `${mapRangeToPoint(srgbDraft.g, SRGB_AXIS_MIN, SRGB_AXIS_MAX) * 100}%`;
+    const markerTop = `${(1 - mapRangeToPoint(srgbDraft.r, SRGB_AXIS_MIN, SRGB_AXIS_MAX)) * 100}%`;
 
     return (
-      <div className="colour-picker">
-        <label className="colour-picker__label" htmlFor="colour-swatch">
-          Colour
-        </label>
-        <input
-          className="colour-picker__swatch"
-          id="colour-swatch"
-          onChange={(event) => {
-            onChange(canonicalFromSrgb(hexToSrgb(event.target.value)));
+      <div className="space-picker-panel">
+        <div
+          aria-label="sRGB graph"
+          className="space-picker-plane space-picker-plane--srgb"
+          onPointerDown={(event) => {
+            const point = getRelativePointerPosition(event);
+            const nextSrgb = {
+              b: srgbDraft.b,
+              g: mapPointToRange(point.x, SRGB_AXIS_MIN, SRGB_AXIS_MAX),
+              r: mapPointToRange(1 - point.y, SRGB_AXIS_MIN, SRGB_AXIS_MAX),
+            };
+
+            setSrgbDraft(nextSrgb);
+            onChange(canonicalFromSrgb(nextSrgb));
           }}
-          type="color"
-          value={swatchHex}
-        />
-        <input
-          aria-label="Hex colour value"
-          className="colour-picker__hex"
-          maxLength={7}
-          onChange={(event) => {
-            const raw = event.target.value;
+          onPointerMove={(event) => {
+            if (event.buttons > 0) {
+              const point = getRelativePointerPosition(event);
+              const nextSrgb = {
+                b: srgbDraft.b,
+                g: mapPointToRange(point.x, SRGB_AXIS_MIN, SRGB_AXIS_MAX),
+                r: mapPointToRange(1 - point.y, SRGB_AXIS_MIN, SRGB_AXIS_MAX),
+              };
 
-            setSrgbText(raw);
-
-            if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
-              onChange(canonicalFromSrgb(hexToSrgb(raw)));
+              setSrgbDraft(nextSrgb);
+              onChange(canonicalFromSrgb(nextSrgb));
             }
           }}
-          spellCheck={false}
-          type="text"
-          value={srgbText}
-        />
+          role="application"
+        >
+          <canvas
+            aria-hidden="true"
+            className="space-picker-plane__canvas"
+            height={SRGB_PLANE_HEIGHT}
+            ref={(canvas) => {
+              srgbCanvasRef.current = canvas;
+
+              if (canvas !== null) {
+                const context = canvas.getContext("2d");
+
+                if (context !== null) {
+                  const rgba = generateSrgbPlaneRgba({
+                    blue: srgbDraft.b,
+                    height: SRGB_PLANE_HEIGHT,
+                    width: SRGB_PLANE_WIDTH,
+                  });
+                  const imageData = context.createImageData(SRGB_PLANE_WIDTH, SRGB_PLANE_HEIGHT);
+
+                  imageData.data.set(rgba);
+                  context.putImageData(imageData, 0, 0);
+                }
+              }
+            }}
+            width={SRGB_PLANE_WIDTH}
+          />
+          <div
+            className="space-picker-plane__marker"
+            style={{ left: markerLeft, top: markerTop }}
+          />
+          <span className="space-picker-plane__axis-x">G</span>
+          <span className="space-picker-plane__axis-y">R</span>
+        </div>
+        <label className="space-picker-slider" htmlFor="srgb-blue">
+          B
+          <input
+            id="srgb-blue"
+            max={SRGB_AXIS_MAX}
+            min={SRGB_AXIS_MIN}
+            onChange={(event) => {
+              const nextSrgb = {
+                b: clamp(Number.parseFloat(event.target.value), SRGB_AXIS_MIN, SRGB_AXIS_MAX),
+                g: srgbDraft.g,
+                r: srgbDraft.r,
+              };
+
+              setSrgbDraft(nextSrgb);
+              onChange(canonicalFromSrgb(nextSrgb));
+            }}
+            step={0.01}
+            type="range"
+            value={srgbDraft.b}
+          />
+        </label>
       </div>
     );
   };

@@ -3,6 +3,7 @@ import {
   cmykToHex,
   generateCmykPlaneRgba,
   generateLabPlaneRgba,
+  generateSrgbPlaneRgba,
   hexToCmyk,
   hexToLab,
   hexToSrgb,
@@ -106,5 +107,27 @@ describe("colour-picker-utils", () => {
     const highInk = generateCmykPlaneRgba({ cyan: 0.9, height: 2, key: 0.7, width: 3 });
 
     expect(lowInk[0]).not.toBe(highInk[0]);
+  });
+
+  it("generates sRGB plane RGBA data for the requested dimensions", () => {
+    const width = 5;
+    const height = 4;
+
+    const result = generateSrgbPlaneRgba({ blue: 0.5, height, width });
+
+    expect(result).toHaveLength(width * height * 4);
+  });
+
+  it("sets the alpha channel to 255 for all sRGB plane pixels", () => {
+    const result = generateSrgbPlaneRgba({ blue: 0.0, height: 2, width: 3 });
+
+    expect(result[3]).toBe(255);
+  });
+
+  it("changes sRGB plane colors when blue changes", () => {
+    const lowBlue = generateSrgbPlaneRgba({ blue: 0.0, height: 2, width: 3 });
+    const highBlue = generateSrgbPlaneRgba({ blue: 1.0, height: 2, width: 3 });
+
+    expect(lowBlue[2]).not.toBe(highBlue[2]);
   });
 });

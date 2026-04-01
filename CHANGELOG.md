@@ -1,3 +1,11 @@
+## [1.8.0] - 2026-04-01
+
+### Phase 3 — Picker Model Alignment
+
+- Replaced the native `<input type="color">` swatch in `colour-space-picker.tsx` with a rectangular 2D plane (R on y-axis × G on x-axis) plus a blue slider, matching the LAB and CMYK picker interaction model; plane is rendered via the new `generateSrgbPlaneRgba()` utility and redraws whenever the blue channel changes
+- Added `generateSrgbPlaneRgba({ blue, height, width })` to `colour-picker-utils.ts`; renders pixel-accurate sRGB colour at every R×G coordinate for a fixed blue value; covered by three unit tests (dimensions, alpha channel, blue-change sensitivity)
+- Added `⚠ mapped` clipping indicator to the sRGB row of `ColourReadout` when `canonical.srgbClipped` is true; indicator uses text and colour so it is not colour-dependent only; styled via `.readout-clipped-flag` in `index.astro`
+
 ## [1.7.0] - 2026-04-01
 
 ### Phase 2 — Canonical Colour State Refactor

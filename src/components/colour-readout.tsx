@@ -18,7 +18,15 @@ const ColourReadout = ({ canonical }: ColourReadoutProps): ReactElement => {
   return (
     <dl className="colour-readout">
       <div className="colour-readout__group">
-        <dt>sRGB</dt>
+        <dt>
+          sRGB
+          {canonical.srgbClipped ? (
+            <span aria-label="mapped from outside sRGB gamut" className="readout-clipped-flag">
+              {" "}
+              ⚠ mapped
+            </span>
+          ) : null}
+        </dt>
         <dd>
           R {r} G {g} B {b}
         </dd>

@@ -29,6 +29,12 @@ interface CmykPlaneOptions {
   key: number;
 }
 
+interface SrgbPlaneOptions {
+  blue: number;
+  height: number;
+  width: number;
+}
+
 const clampChannel = (value: number): number => Math.max(CHANNEL_MIN, Math.min(CHANNEL_MAX, value));
 
 const toHexByte = (value: number): string => {
@@ -117,15 +123,36 @@ const generateCmykPlaneRgba = ({
   return data;
 };
 
+const generateSrgbPlaneRgba = ({ blue, height, width }: SrgbPlaneOptions): Uint8ClampedArray => {
+  const data = new Uint8ClampedArray(width * height * RGBA_CHANNEL_COUNT);
+
+  for (let rowIndex = 0; rowIndex < height; rowIndex += 1) {
+    const red = mapPointToRange(1 - rowIndex / Math.max(1, height - 1), CHANNEL_MIN, CHANNEL_MAX);
+
+    for (let columnIndex = 0; columnIndex < width; columnIndex += 1) {
+      const green = mapPointToRange(columnIndex / Math.max(1, width - 1), CHANNEL_MIN, CHANNEL_MAX);
+      const pixelIndex = (rowIndex * width + columnIndex) * RGBA_CHANNEL_COUNT;
+
+      data[pixelIndex] = Math.round(red * HEX_MAX_CHANNEL);
+      data[pixelIndex + 1] = Math.round(green * HEX_MAX_CHANNEL);
+      data[pixelIndex + 2] = Math.round(clampChannel(blue) * HEX_MAX_CHANNEL);
+      data[pixelIndex + 3] = PIXEL_ALPHA_OPAQUE;
+    }
+  }
+
+  return data;
+};
+
 export {
   clampChannel,
   cmykToHex,
   generateCmykPlaneRgba,
   generateLabPlaneRgba,
+  generateSrgbPlaneRgba,
   hexToCmyk,
   hexToLab,
   hexToSrgb,
   labToHex,
   srgbToHex,
 };
-export type { CmykPlaneOptions, LabPlaneOptions };
+export type { CmykPlaneOptions, LabPlaneOptions, SrgbPlaneOptions };

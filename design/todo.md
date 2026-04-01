@@ -31,15 +31,15 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 3 — Picker Model Alignment (F2)
 
-- [ ] CODE: Replace the current SRGB native swatch input with the required rectangular 2D graph + single slider interaction model
+- [x] CODE: Replace the current SRGB native swatch input with the required rectangular 2D graph + single slider interaction model
   - Feature: sRGB rectangular picker
   - Acceptance: sRGB picker presents a 2D plane plus one slider; selecting via plane/slider updates the canonical colour state and all dependent views
 
-- [ ] CODE: Rewire LAB and CMYK picker outputs to update canonical state without forcing immediate sRGB clamping
+- [x] CODE: Rewire LAB and CMYK picker outputs to update canonical state without forcing immediate sRGB clamping
   - Feature: Non-lossy picker integration
   - Acceptance: LAB and CMYK picks can represent colours outside sRGB while still providing mapped values and view markers across all spaces
 
-- [ ] CODE: Update numerical readout to show source-space-accurate values plus mapped sRGB output status
+- [x] CODE: Update numerical readout to show source-space-accurate values plus mapped sRGB output status
   - Feature: Cross-space readout with mapping status
   - Acceptance: Readout always shows (R,G,B), (C,M,Y,K), (L*,a*,b\*); when clipped, sRGB row includes a clear non-colour-only cue (text/icon)
 
