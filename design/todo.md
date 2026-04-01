@@ -117,7 +117,35 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 - [x] TASK: Remove approximate LAB-visible boundary rendering from product scope and implementation plan
   - Acceptance: TODO/plan no longer treats approximate human-visible rendering as an MVP requirement; remaining work references only sRGB and CMYK visualizations
 
-## Phase 9 — Validation and Release Readiness
+## Phase 9 — Dual Comparison Island Layout
+
+- [ ] TASK: Install `nanostores` and `@nanostores/react` as dependencies before any implementation begins
+  - Acceptance: Both packages appear in `package.json` dependencies and `pnpm-lock.yaml`; `pnpm check` passes after install
+
+- [ ] CODE: Create cross-island canonical colour store
+  - Feature: Shared colour state atom
+  - Acceptance: `src/lib/colour-store.ts` exports a nanostore `atom<CanonicalColour>` named `canonicalStore`; atom is initialised from `canonicalFromSrgb` with a default colour; the default colour constant moves here from `gamut-views.tsx`
+
+- [ ] CODE: Decouple `GamutView` from the `GamutViews` composite root
+  - Feature: Standalone GamutView export
+  - Acceptance: `GamutView` (and all Three.js scene helpers) is exported from `gamut-views.tsx` independently of any root composite; `GamutViews` composite and `VIEW_DEFINITIONS` are removed; existing Three.js logic, props, and behaviour are unchanged
+
+- [ ] CODE: Create `ColourControls` island component
+  - Feature: Picker/readout island
+  - Acceptance: `src/components/colour-controls.tsx` reads and writes `canonicalStore` via `useStore`; renders `ColourSpacePicker`, `ColourReadout`, and `InfoPanel` (with panel open/close state kept local); no props required from the page
+
+- [ ] CODE: Create `SrgbView` island component
+  - Feature: Persistent sRGB pane island
+  - Acceptance: `src/components/srgb-view.tsx` reads `canonicalStore` via `useStore` and renders a single `GamutView` with `mode="SRGB"`; remains mounted and does not re-render when the comparison slot switches
+
+- [ ] CODE: Create `ComparisonView` island component
+  - Feature: Switchable LAB/CMYK comparison pane island
+  - Acceptance: `src/components/comparison-view.tsx` holds local `mode: 'LAB' | 'CMYK'` state (default `'LAB'`); renders a toggle control and a `GamutView` for the active mode; reads `canonicalStore` via `useStore`; switching mode remounts only the comparison `GamutView`
+
+- [ ] TASK: Update `index.astro` to mount the three new islands
+  - Acceptance: Page mounts `<ColourControls client:load />`, `<SrgbView client:load />`, and `<ComparisonView client:load />` using static Astro layout markup for the two-column view; the old `<GamutViews client:load />` import and usage are removed
+
+## Phase 10 — Validation and Release Readiness
 
 - [ ] TASK: Add focused integration tests for the new picker model, clipped/out-of-gamut workflows, and LAB embedded-hull visibility paths
   - Acceptance: Tests cover at least one in-sRGB and one out-of-sRGB selection path from each picker mode, plus one LAB-view case asserting presence of both reference and embedded boundary layers

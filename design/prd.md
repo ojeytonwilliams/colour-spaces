@@ -2,7 +2,7 @@
 
 ## Overview
 
-A browser-based educational tool for developers and students to learn what colour spaces are, how coordinates map between sRGB, CMYK, and CIE L*a*b\*, and how device gamuts compare. Human-visible boundary representation is deferred until freely available real boundary data is identified and validated.
+A browser-based educational tool for developers and students to learn what colour spaces are, how coordinates map between sRGB, CMYK, and CIE L*a*b\*, and how device gamuts compare. The visualization presents two 3D views at a time using comparison modes: `sRGB → CIE L*a*b*` or `sRGB → CMYK`. Human-visible boundary representation is deferred until freely available real boundary data is identified and validated.
 
 ---
 
@@ -10,9 +10,9 @@ A browser-based educational tool for developers and students to learn what colou
 
 | As a…     | I want to…                                                            | So that…                                                         |
 | --------- | --------------------------------------------------------------------- | ---------------------------------------------------------------- |
-| student   | see sRGB and CMYK gamuts in 3D Lab coordinates                        | I can visually compare gamut coverage and limits                 |
+| student   | switch between `sRGB → CIE L*a*b*` and `sRGB → CMYK` comparisons      | I can focus on one comparison context at a time                  |
 | student   | rotate and zoom each 3D gamut with my mouse                           | I can explore any angle of the gamut                             |
-| developer | pick a colour and see it plotted in all three spaces simultaneously   | I can understand how a specific colour translates across spaces  |
+| developer | pick a colour and see it reflected in both currently visible 3D views | I can understand how a specific colour translates across spaces  |
 | developer | choose colours directly in sRGB, CIE L*a*b\*, or CMYK pickers         | I can explore each model using controls native to that space     |
 | student   | see colours outside sRGB visually distinguished from in-gamut colours | I can understand what "out of gamut" means in practice           |
 | student   | see the CMYK gamut at K=0 and K=50%                                   | I can understand how the K channel affects the printable gamut   |
@@ -25,11 +25,13 @@ A browser-based educational tool for developers and students to learn what colou
 
 **F1 — 3D Gamut Visualization**
 
-- Display an interactive 3D gamut for sRGB (unit cube in RGB space)
-- Render sRGB and CMYK in Cartesian CIE L*a*b\* coordinates (axes: L*, a*, b\*)
-- Display CMYK gamut as two K-slices (K=0 and K=50%) projected into L*a*b\* space
-- All three visualizations are shown side-by-side on the same page
-- Each gamut can be rotated and zoomed independently via mouse/touch
+- Display exactly two interactive 3D views at a time
+- One visible view is always the sRGB gamut (unit cube in RGB space)
+- The second visible view switches between:
+  - CIE L*a*b\* comparison view (showing sRGB in Cartesian L*a*b\* coordinates; axes L*, a*, b\*)
+  - CMYK comparison view (K=0 and K=50% slices projected into L*a*b\* space)
+- A comparison-mode control lets the user switch between `sRGB → CIE L*a*b*` and `sRGB → CMYK`
+- Both visible views can be rotated and zoomed independently via mouse/touch
 
 **F2 — Colour Picker & Cross-Space Mapping**
 
@@ -37,8 +39,14 @@ A browser-based educational tool for developers and students to learn what colou
 - The sRGB picker remains a rectangular 2D graph with one slider (existing interaction model)
 - The CIE L*a*b\* picker uses an analogous rectangular graph where x-axis is b* and y-axis is a*, plus a slider controlling L\* (luminosity)
 - The CMYK picker uses a rectangular graph where x-axis is Y and y-axis is M, plus two sliders controlling C and K
-- The selected colour is highlighted as a point in all three gamut visualizations simultaneously
+- The selected colour is highlighted as a point in both currently visible 3D views
 - Numerical values are displayed for the selected colour in each space: (R,G,B), (C,M,Y,K), and (L*,a*,b\*) regardless of which picker mode produced the selection
+
+**F5 — Shared State Across Islands**
+
+- UI composition may use Astro islands for controls and view panels, but selected-colour state must remain synchronized across all interactive islands
+- Changing colour from any picker mode updates both visible 3D views and the numerical readout in the same interaction cycle
+- Switching comparison mode must preserve the current selected colour and apply it immediately to the newly shown comparison view
 
 **F3 — Out-of-Gamut Highlighting**
 
@@ -91,6 +99,7 @@ A browser-based educational tool for developers and students to learn what colou
 - Implemented in TypeScript throughout
 - Built with Astro, Three.js, and culori; managed with pnpm
 - `culori` usage is centralized in one colour-engine module with test-covered exports
+- If Astro islands are used to separate controls and view panels, cross-island state synchronization must be deterministic and testable
 
 ---
 
