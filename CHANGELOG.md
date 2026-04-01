@@ -1,3 +1,14 @@
+## [1.7.0] - 2026-04-01
+
+### Phase 2 — Canonical Colour State Refactor
+
+- Added `SrgbMappingResult` interface and `labToSrgbMapped()` to `colour-engine.ts`; returns a clamped sRGB value alongside `inGamut`, `clipped`, and `delta` (Lab-space distance from original to clipped point) metadata; tested with in-gamut and out-of-gamut reference vectors
+- Added `CanonicalColour` interface and `canonicalFromLab()`, `canonicalFromSrgb()`, `canonicalFromCmyk()` factory functions to `colour-engine.ts`; canonical state carries exact `lab`, mapped `srgb` (clamped), `cmyk`, `source` picker mode, `srgbClipped` flag, and `srgbDelta`
+- Replaced `selectedColor: string` hex state in `GamutViews` with `canonical: CanonicalColour`; all child components (`ColourSpacePicker`, `ColourReadout`, `GamutView`) now receive and consume canonical state
+- Updated `ColourSpacePicker` props to `value: CanonicalColour` / `onChange: (c: CanonicalColour) => void`; LAB and CMYK pickers emit `canonicalFromLab` / `canonicalFromCmyk`; sRGB picker emits `canonicalFromSrgb`; out-of-sRGB LAB/CMYK selections no longer clamp before downstream use
+- Updated `ColourReadout` to read `lab`, `cmyk`, and `srgb` directly from canonical state instead of re-deriving from hex
+- Updated `getMarkerPosition()` in `gamut-view-utils.ts` to accept `CanonicalColour`; LAB and CMYK view markers now use `canonical.lab` directly, eliminating the sRGB-clamping round-trip for out-of-gamut selections
+
 ## [1.6.2] - 2026-04-01
 
 ### Phase 1 — Baseline Gap Lock

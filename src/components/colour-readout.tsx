@@ -1,20 +1,19 @@
-import { srgbToCmyk, srgbToLab } from "../lib/colour-engine.js";
 import type { ReactElement } from "react";
+import type { CanonicalColour } from "../lib/colour-engine.js";
 
 interface ColourReadoutProps {
-  hex: string;
+  canonical: CanonicalColour;
 }
 
 const DECIMAL_PLACES = 1;
-const HEX_RADIX = 16;
 const PERCENT_SCALE = 100;
+const RGB_CHANNEL_MAX = 255;
 
-const ColourReadout = ({ hex }: ColourReadoutProps): ReactElement => {
-  const lab = srgbToLab(hex);
-  const cmyk = srgbToCmyk(hex);
-  const r = parseInt(hex.slice(1, 3), HEX_RADIX);
-  const g = parseInt(hex.slice(3, 5), HEX_RADIX);
-  const b = parseInt(hex.slice(5, 7), HEX_RADIX);
+const ColourReadout = ({ canonical }: ColourReadoutProps): ReactElement => {
+  const { lab, cmyk, srgb } = canonical;
+  const r = Math.round(srgb.r * RGB_CHANNEL_MAX);
+  const g = Math.round(srgb.g * RGB_CHANNEL_MAX);
+  const b = Math.round(srgb.b * RGB_CHANNEL_MAX);
 
   return (
     <dl className="colour-readout">

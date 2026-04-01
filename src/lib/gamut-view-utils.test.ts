@@ -6,6 +6,7 @@ import {
   getMarkerPosition,
   toLabScenePosition,
 } from "./gamut-view-utils.js";
+import { canonicalFromLab, canonicalFromSrgb } from "./colour-engine.js";
 import type { LabColor } from "./colour-engine.js";
 
 describe("gamut-view-utils", () => {
@@ -50,7 +51,9 @@ describe("gamut-view-utils", () => {
 
 describe(getMarkerPosition, () => {
   it("returns the sRGB cube position for red", () => {
-    const result = getMarkerPosition("SRGB", { b: 0, g: 0, r: 1 });
+    const canonical = canonicalFromSrgb({ b: 0, g: 0, r: 1 });
+
+    const result = getMarkerPosition("SRGB", canonical);
 
     expect(result[0]).toBeCloseTo(0.5, 3);
     expect(result[1]).toBeCloseTo(-0.5, 3);
@@ -58,7 +61,9 @@ describe(getMarkerPosition, () => {
   });
 
   it("returns the cube centre for mid-grey in SRGB mode", () => {
-    const result = getMarkerPosition("SRGB", { b: 0.5, g: 0.5, r: 0.5 });
+    const canonical = canonicalFromSrgb({ b: 0.5, g: 0.5, r: 0.5 });
+
+    const result = getMarkerPosition("SRGB", canonical);
 
     expect(result[0]).toBeCloseTo(0, 3);
     expect(result[1]).toBeCloseTo(0, 3);
@@ -66,7 +71,9 @@ describe(getMarkerPosition, () => {
   });
 
   it("returns the lab scene top for white in LAB mode", () => {
-    const result = getMarkerPosition("LAB", { b: 1, g: 1, r: 1 });
+    const canonical = canonicalFromSrgb({ b: 1, g: 1, r: 1 });
+
+    const result = getMarkerPosition("LAB", canonical);
 
     expect(result[0]).toBeCloseTo(0, 3);
     expect(result[1]).toBeCloseTo(1, 3);
@@ -74,7 +81,9 @@ describe(getMarkerPosition, () => {
   });
 
   it("returns the lab scene bottom for black in LAB mode", () => {
-    const result = getMarkerPosition("LAB", { b: 0, g: 0, r: 0 });
+    const canonical = canonicalFromSrgb({ b: 0, g: 0, r: 0 });
+
+    const result = getMarkerPosition("LAB", canonical);
 
     expect(result[0]).toBeCloseTo(0, 3);
     expect(result[1]).toBeCloseTo(-1, 3);
@@ -82,14 +91,25 @@ describe(getMarkerPosition, () => {
   });
 
   it("returns the same position as LAB mode for CMYK mode", () => {
-    const srgb = { b: 0.5, g: 0.3, r: 0.8 };
+    const canonical = canonicalFromSrgb({ b: 0.5, g: 0.3, r: 0.8 });
 
-    const labResult = getMarkerPosition("LAB", srgb);
-    const cmykResult = getMarkerPosition("CMYK", srgb);
+    const labResult = getMarkerPosition("LAB", canonical);
+    const cmykResult = getMarkerPosition("CMYK", canonical);
 
     expect(cmykResult[0]).toBeCloseTo(labResult[0], 3);
     expect(cmykResult[1]).toBeCloseTo(labResult[1], 3);
     expect(cmykResult[2]).toBeCloseTo(labResult[2], 3);
+  });
+
+  it("uses the exact lab coordinate for a LAB-sourced out-of-sRGB colour", () => {
+    const outOfSrgbLab = { a: 120, b: 140, l: 65 };
+    const canonical = canonicalFromLab(outOfSrgbLab);
+
+    const result = getMarkerPosition("LAB", canonical);
+
+    expect(result[0]).toBeCloseTo(outOfSrgbLab.a / 100, 3);
+    expect(result[1]).toBeCloseTo(outOfSrgbLab.l / 50 - 1, 3);
+    expect(result[2]).toBeCloseTo(outOfSrgbLab.b / 100, 3);
   });
 });
 

@@ -1,5 +1,5 @@
-import { isInSrgbGamut, srgbToLab } from "./colour-engine.js";
-import type { LabColor, SrgbColor } from "./colour-engine.js";
+import { isInSrgbGamut } from "./colour-engine.js";
+import type { CanonicalColour, LabColor } from "./colour-engine.js";
 
 type CameraKeyAction =
   | "RESET"
@@ -104,12 +104,17 @@ const getCameraKeyAction = (key: string): CameraKeyAction | undefined => CAMERA_
 
 const getKeyboardBindingRows = (): KeyboardBindingRow[] => KEYBOARD_BINDING_ROWS;
 
-const getMarkerPosition = (mode: GamutViewMode, srgb: SrgbColor): [number, number, number] => {
+const getMarkerPosition = (
+  mode: GamutViewMode,
+  canonical: CanonicalColour,
+): [number, number, number] => {
   if (mode === "SRGB") {
+    const { srgb } = canonical;
+
     return [srgb.r - SRGB_CUBE_HALF, srgb.g - SRGB_CUBE_HALF, srgb.b - SRGB_CUBE_HALF];
   }
 
-  return toLabScenePosition(srgbToLab(srgb));
+  return toLabScenePosition(canonical.lab);
 };
 
 const toLabScenePosition = (lab: LabColor): [number, number, number] => [

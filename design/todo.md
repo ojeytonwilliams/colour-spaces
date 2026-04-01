@@ -16,15 +16,15 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 2 — Canonical Colour State Refactor (enables true cross-space teaching)
 
-- [ ] CODE: Replace single `selectedColor` hex state with a canonical cross-space selection model that preserves source-space coordinates and derived projections
+- [x] CODE: Replace single `selectedColor` hex state with a canonical cross-space selection model that preserves source-space coordinates and derived projections
   - Feature: Colour selection domain model
   - Acceptance: Selecting in LAB or CMYK preserves the selected LAB/CMYK coordinate even when no exact sRGB encoding exists; UI still exposes an sRGB preview when available or clipped
 
-- [ ] CODE: Add explicit conversion-result metadata (`inGamut`, `clipped`, `delta`) to conversion utilities used by UI state
+- [x] CODE: Add explicit conversion-result metadata (`inGamut`, `clipped`, `delta`) to conversion utilities used by UI state
   - Feature: Conversion diagnostics API
   - Acceptance: UI can distinguish exact mappings from clipped projections; tests verify known out-of-sRGB LAB/CMYK samples report `clipped=true`
 
-- [ ] TASK: Update unit tests to validate round-trip expectations from public colour-engine exports only
+- [x] TASK: Update unit tests to validate round-trip expectations from public colour-engine exports only
   - Acceptance: Tests assert stable behavior for in-gamut and out-of-gamut paths without asserting internal helper implementation details
 
 ---

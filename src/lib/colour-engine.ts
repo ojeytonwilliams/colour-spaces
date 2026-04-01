@@ -19,6 +19,22 @@ interface SrgbColor {
   b: number;
 }
 
+interface CanonicalColour {
+  cmyk: CmykColor;
+  lab: LabColor;
+  source: "CMYK" | "LAB" | "SRGB";
+  srgb: SrgbColor;
+  srgbClipped: boolean;
+  srgbDelta: number;
+}
+
+interface SrgbMappingResult {
+  clipped: boolean;
+  delta: number;
+  inGamut: boolean;
+  srgb: SrgbColor;
+}
+
 type GamutSpace = "CMYK" | "LAB_VISIBLE" | "SRGB";
 type SrgbInput = SrgbColor | string;
 
@@ -161,6 +177,28 @@ const labToSrgb = (lab: LabColor): SrgbColor => {
   };
 };
 
+const clampSrgb = (srgb: SrgbColor): SrgbColor => ({
+  b: clamp(srgb.b, CHANNEL_MIN, CHANNEL_MAX),
+  g: clamp(srgb.g, CHANNEL_MIN, CHANNEL_MAX),
+  r: clamp(srgb.r, CHANNEL_MIN, CHANNEL_MAX),
+});
+
+const labToSrgbMapped = (lab: LabColor): SrgbMappingResult => {
+  const raw = labToSrgb(lab);
+  const inGamut =
+    isWithinEncodedSrgb(raw.r) && isWithinEncodedSrgb(raw.g) && isWithinEncodedSrgb(raw.b);
+
+  if (inGamut) {
+    return { clipped: false, delta: 0, inGamut: true, srgb: raw };
+  }
+
+  const clamped = clampSrgb(raw);
+  const clampedLab = srgbToLab(clamped);
+  const delta = Math.hypot(lab.l - clampedLab.l, lab.a - clampedLab.a, lab.b - clampedLab.b);
+
+  return { clipped: true, delta, inGamut: false, srgb: clamped };
+};
+
 const srgbToCmyk = (input: SrgbInput): CmykColor => {
   const srgb = normalizeSrgbInput(input);
   const linear = toLinearRgb({
@@ -249,6 +287,47 @@ const isOutOfGamut = (lab: LabColor, target: GamutSpace): boolean => {
       return true;
     }
   }
+};
+
+const canonicalFromLab = (lab: LabColor): CanonicalColour => {
+  const mapped = labToSrgbMapped(lab);
+
+  return {
+    cmyk: srgbToCmyk(mapped.srgb),
+    lab,
+    source: "LAB",
+    srgb: mapped.srgb,
+    srgbClipped: mapped.clipped,
+    srgbDelta: mapped.delta,
+  };
+};
+
+const canonicalFromSrgb = (input: SrgbInput): CanonicalColour => {
+  const srgb = normalizeSrgbInput(input);
+  const lab = srgbToLab(srgb);
+
+  return {
+    cmyk: srgbToCmyk(srgb),
+    lab,
+    source: "SRGB",
+    srgb,
+    srgbClipped: false,
+    srgbDelta: 0,
+  };
+};
+
+const canonicalFromCmyk = (cmyk: CmykColor): CanonicalColour => {
+  const srgb = cmykToSrgb(cmyk);
+  const lab = srgbToLab(srgb);
+
+  return {
+    cmyk,
+    lab,
+    source: "CMYK",
+    srgb,
+    srgbClipped: false,
+    srgbDelta: 0,
+  };
 };
 
 const srgbGamutPoints = (samples = DEFAULT_SRGB_BOUNDARY_SAMPLES): LabColor[] => {
@@ -345,14 +424,18 @@ const cmykKSlicePoints = (key: number, samples = DEFAULT_K_SLICE_SAMPLES): LabCo
 };
 
 export {
+  canonicalFromCmyk,
+  canonicalFromLab,
+  canonicalFromSrgb,
   cmykKSlicePoints,
   cmykToSrgb,
   isInSrgbGamut,
   isOutOfGamut,
   labToSrgb,
+  labToSrgbMapped,
   labVisibleGamutPoints,
   srgbGamutPoints,
   srgbToCmyk,
   srgbToLab,
 };
-export type { CmykColor, GamutSpace, LabColor, SrgbColor };
+export type { CanonicalColour, CmykColor, GamutSpace, LabColor, SrgbColor, SrgbMappingResult };

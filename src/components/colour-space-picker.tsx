@@ -1,18 +1,17 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent, ReactElement } from "react";
-import type { CmykColor, LabColor } from "../lib/colour-engine.js";
+import { canonicalFromCmyk, canonicalFromLab, canonicalFromSrgb } from "../lib/colour-engine.js";
+import type { CanonicalColour, CmykColor, LabColor } from "../lib/colour-engine.js";
 import {
-  cmykToHex,
   generateCmykPlaneRgba,
   generateLabPlaneRgba,
-  hexToCmyk,
-  hexToLab,
-  labToHex,
+  hexToSrgb,
+  srgbToHex,
 } from "../lib/colour-picker-utils.js";
 
 interface ColourSpacePickerProps {
-  onChange: (hex: string) => void;
-  value: string;
+  onChange: (canonical: CanonicalColour) => void;
+  value: CanonicalColour;
 }
 
 type PickerMode = "CMYK" | "LAB" | "SRGB";
@@ -105,21 +104,21 @@ const drawCmykPlaneCanvas = ({ canvas, cyan, key }: CmykPlaneCanvasOptions): voi
 
 const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactElement => {
   const [mode, setMode] = useState<PickerMode>("SRGB");
-  const [labDraft, setLabDraft] = useState<LabColor>(() => hexToLab(value));
-  const [cmykDraft, setCmykDraft] = useState<CmykColor>(() => hexToCmyk(value));
-  const [srgbText, setSrgbText] = useState(value);
+  const [labDraft, setLabDraft] = useState<LabColor>(() => value.lab);
+  const [cmykDraft, setCmykDraft] = useState<CmykColor>(() => value.cmyk);
+  const [srgbText, setSrgbText] = useState(() => srgbToHex(value.srgb));
   const labCanvasRef = useRef<HTMLCanvasElement>(null);
   const cmykCanvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    setSrgbText(value);
+    setSrgbText(srgbToHex(value.srgb));
 
     if (mode !== "LAB") {
-      setLabDraft(hexToLab(value));
+      setLabDraft(value.lab);
     }
 
     if (mode !== "CMYK") {
-      setCmykDraft(hexToCmyk(value));
+      setCmykDraft(value.cmyk);
     }
   }, [mode, value]);
 
@@ -152,7 +151,7 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
     };
 
     setLabDraft(nextLab);
-    onChange(labToHex(nextLab));
+    onChange(canonicalFromLab(nextLab));
   };
 
   const handleLabLightnessChange = (event: ChangeEvent<HTMLInputElement>): void => {
@@ -164,7 +163,7 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
     };
 
     setLabDraft(nextLab);
-    onChange(labToHex(nextLab));
+    onChange(canonicalFromLab(nextLab));
   };
 
   const handleCmykPlanePointer = (event: PointerEvent<HTMLDivElement>): void => {
@@ -177,7 +176,7 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
     };
 
     setCmykDraft(nextCmyk);
-    onChange(cmykToHex(nextCmyk));
+    onChange(canonicalFromCmyk(nextCmyk));
   };
 
   const handleCmykSliderChange =
@@ -192,42 +191,46 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
       };
 
       setCmykDraft(nextCmyk);
-      onChange(cmykToHex(nextCmyk));
+      onChange(canonicalFromCmyk(nextCmyk));
     };
 
-  const renderSrgbPicker = (): ReactElement => (
-    <div className="colour-picker">
-      <label className="colour-picker__label" htmlFor="colour-swatch">
-        Colour
-      </label>
-      <input
-        className="colour-picker__swatch"
-        id="colour-swatch"
-        onChange={(event) => {
-          onChange(event.target.value);
-        }}
-        type="color"
-        value={value}
-      />
-      <input
-        aria-label="Hex colour value"
-        className="colour-picker__hex"
-        maxLength={7}
-        onChange={(event) => {
-          const raw = event.target.value;
+  const renderSrgbPicker = (): ReactElement => {
+    const swatchHex = srgbToHex(value.srgb);
 
-          setSrgbText(raw);
+    return (
+      <div className="colour-picker">
+        <label className="colour-picker__label" htmlFor="colour-swatch">
+          Colour
+        </label>
+        <input
+          className="colour-picker__swatch"
+          id="colour-swatch"
+          onChange={(event) => {
+            onChange(canonicalFromSrgb(hexToSrgb(event.target.value)));
+          }}
+          type="color"
+          value={swatchHex}
+        />
+        <input
+          aria-label="Hex colour value"
+          className="colour-picker__hex"
+          maxLength={7}
+          onChange={(event) => {
+            const raw = event.target.value;
 
-          if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
-            onChange(raw);
-          }
-        }}
-        spellCheck={false}
-        type="text"
-        value={srgbText}
-      />
-    </div>
-  );
+            setSrgbText(raw);
+
+            if (/^#[0-9a-fA-F]{6}$/.test(raw)) {
+              onChange(canonicalFromSrgb(hexToSrgb(raw)));
+            }
+          }}
+          spellCheck={false}
+          type="text"
+          value={srgbText}
+        />
+      </div>
+    );
+  };
 
   const renderLabPicker = (): ReactElement => {
     const markerLeft = `${mapRangeToPoint(labDraft.b, LAB_AXIS_MIN, LAB_AXIS_MAX) * 100}%`;
@@ -361,11 +364,11 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
             key={pickerMode}
             onClick={() => {
               if (pickerMode === "LAB") {
-                setLabDraft(hexToLab(value));
+                setLabDraft(value.lab);
               }
 
               if (pickerMode === "CMYK") {
-                setCmykDraft(hexToCmyk(value));
+                setCmykDraft(value.cmyk);
               }
 
               setMode(pickerMode);

@@ -25,13 +25,13 @@ import { ColourReadout } from "./colour-readout.js";
 import { ColourSpacePicker } from "./colour-space-picker.js";
 import { InfoPanel } from "./info-panel.js";
 import {
+  canonicalFromSrgb,
   cmykKSlicePoints,
   isOutOfGamut,
   labVisibleGamutPoints,
   srgbGamutPoints,
-  srgbToLab,
 } from "../lib/colour-engine.js";
-import type { GamutSpace, SrgbColor } from "../lib/colour-engine.js";
+import type { CanonicalColour, GamutSpace } from "../lib/colour-engine.js";
 import {
   classifyLabGridCells,
   getCameraKeyAction,
@@ -50,9 +50,9 @@ interface RuntimeState {
 }
 
 interface GamutViewProps {
+  canonical: CanonicalColour;
   description: string;
   mode: GamutViewMode;
-  selectedColor: string;
   title: string;
 }
 
@@ -71,7 +71,6 @@ const CAMERA_ZOOM_OUT_SCALE = 1.08;
 const CMYK_K50 = 0.5;
 const CMYK_SAMPLE_COUNT = 5;
 const DEFAULT_COLOUR = "#e63946";
-const HEX_RADIX = 16;
 const LIGHT_INTENSITY_FILL = 0.5;
 const LIGHT_INTENSITY_KEY = 0.8;
 const LIGHTNESS_SLICES = 16;
@@ -100,12 +99,6 @@ const CUBE_INDICES = [
 
 const normalizeToVector3 = (position: [number, number, number]): Vector3 =>
   new Vector3(position[0], position[1], position[2]);
-
-const hexToSrgb = (hex: string): SrgbColor => ({
-  b: parseInt(hex.slice(5, 7), HEX_RADIX) / 255,
-  g: parseInt(hex.slice(3, 5), HEX_RADIX) / 255,
-  r: parseInt(hex.slice(1, 3), HEX_RADIX) / 255,
-});
 
 const getGamutSpace = (mode: GamutViewMode): GamutSpace => {
   switch (mode) {
@@ -334,13 +327,12 @@ const handleCameraKeyAction = (runtime: RuntimeState, action: string): void => {
   runtime.controls.update();
 };
 
-const GamutView = ({ description, mode, selectedColor, title }: GamutViewProps): ReactElement => {
+const GamutView = ({ canonical, description, mode, title }: GamutViewProps): ReactElement => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<RuntimeState | null>(null);
   const keyboardRows = useMemo(() => getKeyboardBindingRows(), []);
 
-  const selectedLab = srgbToLab(selectedColor);
-  const selectedOutOfGamut = isOutOfGamut(selectedLab, getGamutSpace(mode));
+  const selectedOutOfGamut = isOutOfGamut(canonical.lab, getGamutSpace(mode));
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -436,11 +428,10 @@ const GamutView = ({ description, mode, selectedColor, title }: GamutViewProps):
       return;
     }
 
-    const srgb = hexToSrgb(selectedColor);
-    const [x, y, z] = getMarkerPosition(mode, srgb);
+    const [x, y, z] = getMarkerPosition(mode, canonical);
 
     runtime.marker.position.set(x, y, z);
-  }, [selectedColor, mode]);
+  }, [canonical, mode]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
     const runtime = runtimeRef.current;
@@ -513,7 +504,9 @@ const VIEW_DEFINITIONS: ViewDefinition[] = [
 ];
 
 const GamutViews = (): ReactElement => {
-  const [selectedColor, setSelectedColor] = useState(DEFAULT_COLOUR);
+  const [canonical, setCanonical] = useState<CanonicalColour>(() =>
+    canonicalFromSrgb(DEFAULT_COLOUR),
+  );
   const [isPanelOpen, setIsPanelOpen] = useState(false);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -525,8 +518,8 @@ const GamutViews = (): ReactElement => {
   return (
     <div>
       <div className="gamut-controls">
-        <ColourSpacePicker onChange={setSelectedColor} value={selectedColor} />
-        <ColourReadout hex={selectedColor} />
+        <ColourSpacePicker onChange={setCanonical} value={canonical} />
+        <ColourReadout canonical={canonical} />
         <button
           aria-controls="info-panel"
           aria-expanded={isPanelOpen}
@@ -543,10 +536,10 @@ const GamutViews = (): ReactElement => {
       <div className="gamut-layout">
         {VIEW_DEFINITIONS.map((view) => (
           <GamutView
+            canonical={canonical}
             description={view.description}
             key={view.title}
             mode={view.mode}
-            selectedColor={selectedColor}
             title={view.title}
           />
         ))}

@@ -1,8 +1,12 @@
 import {
+  canonicalFromCmyk,
+  canonicalFromLab,
+  canonicalFromSrgb,
   cmykKSlicePoints,
   cmykToSrgb,
   isOutOfGamut,
   labToSrgb,
+  labToSrgbMapped,
   labVisibleGamutPoints,
   srgbGamutPoints,
   srgbToCmyk,
@@ -131,6 +135,139 @@ describe("colour-engine", () => {
     const srgb = labToSrgb(VIVID_LAB);
 
     expect(srgb.r).toBeGreaterThan(1);
+  });
+
+  // LabToSrgbMapped — conversion-result metadata
+  it("reports inGamut=true for an in-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(IN_SRGB_LAB);
+
+    expect(result.inGamut).toBe(true);
+  });
+
+  it("reports clipped=false for an in-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(IN_SRGB_LAB);
+
+    expect(result.clipped).toBe(false);
+  });
+
+  it("reports delta=0 for an in-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(IN_SRGB_LAB);
+
+    expect(result.delta).toBeCloseTo(0, CHANNEL_PRECISION);
+  });
+
+  it("reports inGamut=false for an out-of-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(VIVID_LAB);
+
+    expect(result.inGamut).toBe(false);
+  });
+
+  it("reports clipped=true for an out-of-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(VIVID_LAB);
+
+    expect(result.clipped).toBe(true);
+  });
+
+  it("reports positive delta for an out-of-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(VIVID_LAB);
+
+    expect(result.delta).toBeGreaterThan(0);
+  });
+
+  it("clamps the red channel to [0, 1] for an out-of-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(VIVID_LAB);
+
+    expect(result.srgb.r).toBeGreaterThanOrEqual(0);
+    expect(result.srgb.r).toBeLessThanOrEqual(1);
+  });
+
+  it("clamps the green channel to [0, 1] for an out-of-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(VIVID_LAB);
+
+    expect(result.srgb.g).toBeGreaterThanOrEqual(0);
+    expect(result.srgb.g).toBeLessThanOrEqual(1);
+  });
+
+  it("clamps the blue channel to [0, 1] for an out-of-sRGB LAB coordinate", () => {
+    const result = labToSrgbMapped(VIVID_LAB);
+
+    expect(result.srgb.b).toBeGreaterThanOrEqual(0);
+    expect(result.srgb.b).toBeLessThanOrEqual(1);
+  });
+
+  // CanonicalFromLab
+  it("canonicalFromLab preserves the lab coordinate exactly", () => {
+    const result = canonicalFromLab(VIVID_LAB);
+
+    expect(result.lab.l).toBeCloseTo(VIVID_LAB.l, CHANNEL_PRECISION);
+    expect(result.lab.a).toBeCloseTo(VIVID_LAB.a, CHANNEL_PRECISION);
+    expect(result.lab.b).toBeCloseTo(VIVID_LAB.b, CHANNEL_PRECISION);
+  });
+
+  it("canonicalFromLab sets srgbClipped=true for an out-of-sRGB coordinate", () => {
+    const result = canonicalFromLab(VIVID_LAB);
+
+    expect(result.srgbClipped).toBe(true);
+  });
+
+  it("canonicalFromLab sets srgbClipped=false for an in-sRGB coordinate", () => {
+    const result = canonicalFromLab(IN_SRGB_LAB);
+
+    expect(result.srgbClipped).toBe(false);
+  });
+
+  it("canonicalFromLab sets source to LAB", () => {
+    const result = canonicalFromLab(VIVID_LAB);
+
+    expect(result.source).toBe("LAB");
+  });
+
+  // CanonicalFromSrgb
+  it("canonicalFromSrgb derives the correct lab coordinate", () => {
+    const srgb = { b: 0, g: 0, r: 1 };
+    const expectedLab = srgbToLab(srgb);
+
+    const result = canonicalFromSrgb(srgb);
+
+    expect(result.lab.l).toBeCloseTo(expectedLab.l, LAB_PRECISION);
+    expect(result.lab.a).toBeCloseTo(expectedLab.a, LAB_PRECISION);
+    expect(result.lab.b).toBeCloseTo(expectedLab.b, LAB_PRECISION);
+  });
+
+  it("canonicalFromSrgb sets srgbClipped=false for in-range input", () => {
+    const result = canonicalFromSrgb({ b: 0.5, g: 0.3, r: 0.8 });
+
+    expect(result.srgbClipped).toBe(false);
+  });
+
+  it("canonicalFromSrgb sets source to SRGB", () => {
+    const result = canonicalFromSrgb({ b: 0, g: 0, r: 1 });
+
+    expect(result.source).toBe("SRGB");
+  });
+
+  // CanonicalFromCmyk
+  it("canonicalFromCmyk preserves the cmyk coordinate exactly", () => {
+    const cmyk = { c: 0.1, k: 0.2, m: 0.3, y: 0.4 };
+
+    const result = canonicalFromCmyk(cmyk);
+
+    expect(result.cmyk.c).toBeCloseTo(cmyk.c, CHANNEL_PRECISION);
+    expect(result.cmyk.m).toBeCloseTo(cmyk.m, CHANNEL_PRECISION);
+    expect(result.cmyk.y).toBeCloseTo(cmyk.y, CHANNEL_PRECISION);
+    expect(result.cmyk.k).toBeCloseTo(cmyk.k, CHANNEL_PRECISION);
+  });
+
+  it("canonicalFromCmyk sets srgbClipped=false for an in-sRGB cmyk coordinate", () => {
+    const result = canonicalFromCmyk({ c: 0, k: 0, m: 0, y: 0 });
+
+    expect(result.srgbClipped).toBe(false);
+  });
+
+  it("canonicalFromCmyk sets source to CMYK", () => {
+    const result = canonicalFromCmyk({ c: 0, k: 0, m: 0, y: 0 });
+
+    expect(result.source).toBe("CMYK");
   });
 
   it("returns distinct CMYK K-slice point sets for K=0 and K=0.5", () => {
