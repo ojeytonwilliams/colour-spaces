@@ -4,6 +4,7 @@ import {
   getCameraKeyAction,
   getKeyboardBindingRows,
   getMarkerPosition,
+  partitionByGamut,
   toLabScenePosition,
 } from "./gamut-view-utils.js";
 import { canonicalFromLab, canonicalFromSrgb } from "./colour-engine.js";
@@ -146,5 +147,38 @@ describe(classifyLabGridCells, () => {
     // 2 cells out-of-sRGB, 2 cells in-sRGB; 6 indices each.
     expect(result.outSrgbIndices).toHaveLength(12);
     expect(result.inSrgbIndices).toHaveLength(12);
+  });
+});
+
+describe(partitionByGamut, () => {
+  const IN_SRGB: LabColor = { a: 0, b: 0, l: 50 };
+  const OUT_SRGB: LabColor = { a: 120, b: 140, l: 65 };
+
+  it("places all in-sRGB points in the inSrgb group", () => {
+    const result = partitionByGamut([IN_SRGB, IN_SRGB]);
+
+    expect(result.inSrgb).toHaveLength(2);
+    expect(result.outSrgb).toHaveLength(0);
+  });
+
+  it("places all out-of-sRGB points in the outSrgb group", () => {
+    const result = partitionByGamut([OUT_SRGB, OUT_SRGB]);
+
+    expect(result.inSrgb).toHaveLength(0);
+    expect(result.outSrgb).toHaveLength(2);
+  });
+
+  it("splits a mixed array correctly", () => {
+    const result = partitionByGamut([IN_SRGB, OUT_SRGB, IN_SRGB]);
+
+    expect(result.inSrgb).toHaveLength(2);
+    expect(result.outSrgb).toHaveLength(1);
+  });
+
+  it("returns empty groups for an empty input", () => {
+    const result = partitionByGamut([]);
+
+    expect(result.inSrgb).toHaveLength(0);
+    expect(result.outSrgb).toHaveLength(0);
   });
 });

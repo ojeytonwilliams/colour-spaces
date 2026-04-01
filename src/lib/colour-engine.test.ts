@@ -270,6 +270,25 @@ describe("colour-engine", () => {
     expect(result.source).toBe("CMYK");
   });
 
+  // Per-space indicator synchronization with canonical state
+  it("isOutOfGamut for SRGB matches srgbClipped on a canonical out-of-sRGB LAB colour", () => {
+    const canonical = canonicalFromLab(VIVID_LAB);
+
+    expect(isOutOfGamut(canonical.lab, "SRGB")).toBe(canonical.srgbClipped);
+  });
+
+  it("isOutOfGamut for CMYK matches srgbClipped on a canonical out-of-sRGB LAB colour", () => {
+    const canonical = canonicalFromLab(VIVID_LAB);
+
+    expect(isOutOfGamut(canonical.lab, "CMYK")).toBe(canonical.srgbClipped);
+  });
+
+  it("isOutOfGamut for SRGB is false for a canonical sRGB colour", () => {
+    const canonical = canonicalFromSrgb({ b: 0, g: 0, r: 1 });
+
+    expect(isOutOfGamut(canonical.lab, "SRGB")).toBe(false);
+  });
+
   it("returns distinct CMYK K-slice point sets for K=0 and K=0.5", () => {
     const COMPARISON_INDEX = 7;
     const k0Points = cmykKSlicePoints(0, 6);

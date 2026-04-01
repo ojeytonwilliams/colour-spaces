@@ -17,6 +17,11 @@ interface KeyboardBindingRow {
   keys: string;
 }
 
+interface LabGamutPartition {
+  inSrgb: LabColor[];
+  outSrgb: LabColor[];
+}
+
 interface LabGridClassification {
   inSrgbIndices: number[];
   outSrgbIndices: number[];
@@ -44,6 +49,21 @@ const KEYBOARD_BINDING_ROWS: KeyboardBindingRow[] = [
   { action: "Zoom out", keys: "-" },
   { action: "Reset camera", keys: "R" },
 ];
+
+const partitionByGamut = (points: LabColor[]): LabGamutPartition => {
+  const inSrgb: LabColor[] = [];
+  const outSrgb: LabColor[] = [];
+
+  for (const point of points) {
+    if (isInSrgbGamut(point)) {
+      inSrgb.push(point);
+    } else {
+      outSrgb.push(point);
+    }
+  }
+
+  return { inSrgb, outSrgb };
+};
 
 const classifyLabGridCells = (
   points: LabColor[],
@@ -129,6 +149,13 @@ export {
   getCameraKeyAction,
   getKeyboardBindingRows,
   getMarkerPosition,
+  partitionByGamut,
   toLabScenePosition,
 };
-export type { CameraKeyAction, GamutViewMode, KeyboardBindingRow, LabGridClassification };
+export type {
+  CameraKeyAction,
+  GamutViewMode,
+  KeyboardBindingRow,
+  LabGamutPartition,
+  LabGridClassification,
+};

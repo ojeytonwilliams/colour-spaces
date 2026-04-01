@@ -1,3 +1,12 @@
+## [1.9.0] - 2026-04-01
+
+### Phase 5 — Out-of-Gamut Rendering Completion
+
+- Added `partitionByGamut(points)` to `gamut-view-utils.ts`; splits a `LabColor[]` into `{ inSrgb, outSrgb }` groups using `isInSrgbGamut`; covered by four unit tests (all-in, all-out, mixed, empty input)
+- Replaced `createConvexLabMesh` in `gamut-views.tsx` with `addSegmentedCmykSlice`; each CMYK K-slice (K=0 and K=50%) is now partitioned via `partitionByGamut` — in-sRGB points render as a coloured convex hull; out-of-sRGB points (if any) render as a gray hull plus `EdgesGeometry` wireframe for a non-colour-only shape cue, matching the LAB view treatment
+- Added three indicator synchronization tests to `colour-engine.test.ts` verifying that `isOutOfGamut(canonical.lab, space)` matches `canonical.srgbClipped` for out-of-sRGB LAB canonicals and returns false for in-sRGB canonicals
+- Note: by construction, the theoretical CMYK model always maps within sRGB ([0,1]^4 → [0,1]^3), so the out-of-sRGB CMYK branch will not render with the current model but the segmentation logic is correct and tested
+
 ## [1.8.1] - 2026-04-01
 
 ### Phase 4 — 3D View Semantics Alignment

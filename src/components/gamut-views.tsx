@@ -37,6 +37,7 @@ import {
   getCameraKeyAction,
   getKeyboardBindingRows,
   getMarkerPosition,
+  partitionByGamut,
   toLabScenePosition,
 } from "../lib/gamut-view-utils.js";
 import type { GamutViewMode } from "../lib/gamut-view-utils.js";
@@ -62,6 +63,7 @@ interface ViewDefinition {
   title: string;
 }
 
+const CONVEX_MIN_POINTS = 4;
 const CAMERA_NEAR = 0.1;
 const CAMERA_FAR = 100;
 const CAMERA_FOV = 50;
@@ -211,19 +213,48 @@ const createLabGroup = (): Group => {
   return group;
 };
 
-const createConvexLabMesh = (kValue: number, colorHex: string): Mesh => {
+const addSegmentedCmykSlice = (group: Group, kValue: number, inColor: string): void => {
   const points = cmykKSlicePoints(kValue, CMYK_SAMPLE_COUNT);
-  const vectors = points.map((point) => normalizeToVector3(toLabScenePosition(point)));
+  const { inSrgb, outSrgb } = partitionByGamut(points);
 
-  return new Mesh(
-    new ConvexGeometry(vectors),
-    new MeshPhongMaterial({
-      color: new Color(colorHex),
-      opacity: 0.3,
-      side: DoubleSide,
-      transparent: true,
-    }),
-  );
+  if (inSrgb.length >= CONVEX_MIN_POINTS) {
+    const vectors = inSrgb.map((p) => normalizeToVector3(toLabScenePosition(p)));
+
+    group.add(
+      new Mesh(
+        new ConvexGeometry(vectors),
+        new MeshPhongMaterial({
+          color: new Color(inColor),
+          opacity: 0.3,
+          side: DoubleSide,
+          transparent: true,
+        }),
+      ),
+    );
+  }
+
+  if (outSrgb.length >= CONVEX_MIN_POINTS) {
+    const vectors = outSrgb.map((p) => normalizeToVector3(toLabScenePosition(p)));
+    const outGeo = new ConvexGeometry(vectors);
+
+    group.add(
+      new Mesh(
+        outGeo,
+        new MeshPhongMaterial({
+          color: new Color("#475569"),
+          opacity: 0.25,
+          side: DoubleSide,
+          transparent: true,
+        }),
+      ),
+    );
+    group.add(
+      new LineSegments(
+        new EdgesGeometry(outGeo),
+        new LineBasicMaterial({ color: new Color("#64748b"), opacity: 0.6, transparent: true }),
+      ),
+    );
+  }
 };
 
 const createCmykGroup = (): Group => {
@@ -252,8 +283,8 @@ const createCmykGroup = (): Group => {
     ),
   );
 
-  group.add(createConvexLabMesh(0, "#f97316"));
-  group.add(createConvexLabMesh(CMYK_K50, "#22d3ee"));
+  addSegmentedCmykSlice(group, 0, "#f97316");
+  addSegmentedCmykSlice(group, CMYK_K50, "#22d3ee");
 
   return group;
 };

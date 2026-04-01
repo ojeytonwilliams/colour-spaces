@@ -59,15 +59,15 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 5 — Out-of-Gamut Rendering Completion (F3, NF1)
 
-- [ ] CODE: Implement explicit CMYK-surface segmentation into in-sRGB and out-of-sRGB regions
+- [x] CODE: Implement explicit CMYK-surface segmentation into in-sRGB and out-of-sRGB regions
   - Feature: CMYK out-of-sRGB region mesh
   - Acceptance: CMYK view renders distinct in/out regions relative to sRGB with reproducible geometry classification and tests
 
-- [ ] CODE: Add a non-colour-only visual cue for out-of-sRGB regions in both the LAB reference boundary and CMYK view
+- [x] CODE: Add a non-colour-only visual cue for out-of-sRGB regions in both the LAB reference boundary and CMYK view
   - Feature: Accessibility-safe out-of-gamut styling
   - Acceptance: Out-of-gamut regions remain distinguishable in grayscale simulation via pattern/edge treatment or shape cue, not colour alone
 
-- [ ] CODE: Keep per-space out-of-gamut indicator synchronized with canonical selection state
+- [x] CODE: Keep per-space out-of-gamut indicator synchronized with canonical selection state
   - Feature: Per-space indicator correctness
   - Acceptance: Indicator truth table matches `isOutOfGamut` results for SRGB, CMYK, and LAB-visible reference cases across test vectors
 
