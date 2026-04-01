@@ -10,9 +10,9 @@ Developers and students learning colour theory.
 
 ## Goals
 
-- Render side-by-side interactive 3D gamut visualizations for sRGB, CMYK, and CIE L*a*b\*
+- Render side-by-side interactive 3D visualizations for sRGB and CMYK gamuts plus a human-visible reference boundary in CIE L*a*b\* coordinates
 - Let users pick a colour and see how it maps across all three spaces
-- Highlight out-of-gamut colours (colours in CMYK/L*a*b\* that sRGB cannot display)
+- Highlight out-of-gamut colours (colours in the human-visible reference and CMYK regions that sRGB cannot display)
 - Provide a collapsible, unobtrusive educational panel explaining colour theory inline
 - Work fully in-browser with no server dependency
 
@@ -52,6 +52,6 @@ Developers and students learning colour theory.
 
 - sRGB is the reference RGB space (not Display P3 or AdobeRGB)
 - Embedding/visual comparison space is CIE L*a*b\* using D65 illuminant (daylight white point, ~6500K) and the CIE 1931 2° standard observer
-- A gamut boundary is the edge/surface of a colour space after embedding in CIE L*a*b\*
+- A gamut boundary is the edge/surface of a colour-producing model or device after embedding in CIE L*a*b\*; sRGB and CMYK are compared against a broader human-visible reference set
 - CMYK is represented as a theoretical/idealised model, not tied to a specific printer or ICC profile
 - sRGB conversion math is done in linear-light RGB, then re-encoded for display
