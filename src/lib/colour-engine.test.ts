@@ -13,6 +13,14 @@ const LAB_TOLERANCE = 0.3;
 const LAB_PRECISION = 1;
 const CHANNEL_PRECISION = 3;
 
+// Reference vectors for regression tests
+// Mid-grey: always in sRGB and visible gamut
+const IN_SRGB_LAB = { a: 0, b: 0, l: 50 };
+// High-chroma warm: outside sRGB, inside visible approximation
+const VIVID_LAB = { a: 120, b: 140, l: 65 };
+// Extreme chroma: chroma ≈ 283, outside visible approximation (max ≈ 220 at L=50)
+const EXTREME_CHROMA_LAB = { a: 200, b: 200, l: 50 };
+
 const requirePoint = <T>(value: T | undefined): T => {
   if (value === undefined) {
     throw new Error("Expected point to be defined.");
@@ -95,6 +103,34 @@ describe("colour-engine", () => {
     );
 
     expect(visibleMaxChroma).toBeGreaterThan(srgbMaxChroma);
+  });
+
+  // Regression: isOutOfGamut truth table — freeze current per-space classification
+  it("classifies a mid-grey point as in sRGB gamut", () => {
+    expect(isOutOfGamut(IN_SRGB_LAB, "SRGB")).toBe(false);
+  });
+
+  it("classifies a mid-grey point as in CMYK gamut", () => {
+    expect(isOutOfGamut(IN_SRGB_LAB, "CMYK")).toBe(false);
+  });
+
+  it("classifies a mid-grey point as in visible LAB gamut", () => {
+    expect(isOutOfGamut(IN_SRGB_LAB, "LAB_VISIBLE")).toBe(false);
+  });
+
+  it("classifies a high-chroma point as out of CMYK gamut", () => {
+    expect(isOutOfGamut(VIVID_LAB, "CMYK")).toBe(true);
+  });
+
+  it("classifies an extreme-chroma point as out of visible LAB gamut", () => {
+    expect(isOutOfGamut(EXTREME_CHROMA_LAB, "LAB_VISIBLE")).toBe(true);
+  });
+
+  // Regression: labToSrgb returns unclamped channel values for out-of-sRGB input
+  it("returns an out-of-range red channel for a vivid warm out-of-sRGB LAB coordinate", () => {
+    const srgb = labToSrgb(VIVID_LAB);
+
+    expect(srgb.r).toBeGreaterThan(1);
   });
 
   it("returns distinct CMYK K-slice point sets for K=0 and K=0.5", () => {

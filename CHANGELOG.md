@@ -1,3 +1,10 @@
+## [1.6.2] - 2026-04-01
+
+### Phase 1 — Baseline Gap Lock
+
+- Added `design/gap-matrix.md` mapping PRD F1/F2/F3/NF1 requirements to current components; identifies seven concrete deltas including the sRGB picker interaction-model mismatch, missing canonical colour state, absent conversion-result metadata, CMYK out-of-sRGB region gap, CMYK gamut check mirroring sRGB, LAB framing language, and missing clipping indicator in the readout
+- Added regression tests to `src/lib/colour-engine.test.ts` covering the `isOutOfGamut` truth table for all three `GamutSpace` values across in-gamut and out-of-gamut reference vectors, and freezing the current unclamped `labToSrgb` output behavior for out-of-sRGB inputs
+
 ## [1.6.1] - 2026-03-31
 
 ### Picker Rendering Fixes

@@ -6,10 +6,10 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 1 — Baseline Gap Lock (requirements-to-code mapping)
 
-- [ ] TASK: Record a short gap matrix mapping updated `prd.md` F1/F2/F3/NF1 requirements to current components and known mismatches
+- [x] TASK: Record a short gap matrix mapping updated `prd.md` F1/F2/F3/NF1 requirements to current components and known mismatches
   - Acceptance: Matrix identifies concrete deltas, including sRGB picker interaction-model mismatch and CMYK out-of-sRGB region-treatment gap
 
-- [ ] TASK: Freeze current behavior with regression tests before refactors
+- [x] TASK: Freeze current behavior with regression tests before refactors
   - Acceptance: New tests cover current marker placement, readout updates, and per-view status indicator rendering so later refactors can prove no accidental regressions outside targeted deltas
 
 ---
