@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from "react";
 import {
   BufferGeometry,
@@ -22,15 +22,7 @@ import {
 import type { Material } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
-import { ColourReadout } from "./colour-readout.js";
-import { ColourSpacePicker } from "./colour-space-picker.js";
-import { InfoPanel } from "./info-panel.js";
-import {
-  canonicalFromSrgb,
-  cmykKSlicePoints,
-  isOutOfGamut,
-  srgbGamutPoints,
-} from "../lib/colour-engine.js";
+import { cmykKSlicePoints, isOutOfGamut, srgbGamutPoints } from "../lib/colour-engine.js";
 import type { CanonicalColour, GamutSpace } from "../lib/colour-engine.js";
 import {
   getCameraKeyAction,
@@ -57,12 +49,6 @@ interface GamutViewProps {
   title: string;
 }
 
-interface ViewDefinition {
-  description: string;
-  mode: GamutViewMode;
-  title: string;
-}
-
 const CONVEX_MIN_POINTS = 4;
 const LAB_AXIS_OPACITY = 0.8;
 const LAB_SRGB_HULL_EDGE_COLOR = "#93c5fd";
@@ -79,7 +65,6 @@ const CMYK_K50 = 0.5;
 const CMYK_OUT_SRGB_EDGE_OPACITY = 0.6;
 const CMYK_OUT_SRGB_FILL_OPACITY = 0.25;
 const CMYK_SAMPLE_COUNT = 5;
-const DEFAULT_COLOUR = "#e63946";
 const LIGHT_INTENSITY_FILL = 0.5;
 const LIGHT_INTENSITY_KEY = 0.8;
 const MARKER_RADIUS = 0.04;
@@ -536,76 +521,5 @@ const GamutView = ({ canonical, description, mode, title }: GamutViewProps): Rea
   );
 };
 
-const VIEW_DEFINITIONS: ViewDefinition[] = [
-  {
-    description:
-      "sRGB is a coordinate system for screens. The unit cube shows the gamut — the subset of visible colours it can represent.",
-    mode: "SRGB",
-    title: "sRGB gamut",
-  },
-  {
-    description:
-      "CIE L*a*b* coordinate space. Axes show L* (lightness), a* (green\u2013red), and b* (blue\u2013yellow) directions. The blue hull is the sRGB gamut as a 3D subset within this space.",
-    mode: "LAB",
-    title: "sRGB gamut in L*a*b* coordinates",
-  },
-  {
-    description:
-      "CMYK is a coordinate system for print. K=0 and K=50% slices show the gamut — the printable colour subset.",
-    mode: "CMYK",
-    title: "CMYK K-slices",
-  },
-];
-
-const GamutViews = (): ReactElement => {
-  const [canonical, setCanonical] = useState<CanonicalColour>(() =>
-    canonicalFromSrgb(DEFAULT_COLOUR),
-  );
-  const [isPanelOpen, setIsPanelOpen] = useState(false);
-  const toggleRef = useRef<HTMLButtonElement>(null);
-
-  const closePanel = (): void => {
-    setIsPanelOpen(false);
-    toggleRef.current?.focus();
-  };
-
-  return (
-    <div>
-      <div className="gamut-controls">
-        <ColourSpacePicker onChange={setCanonical} value={canonical} />
-        <ColourReadout canonical={canonical} />
-        <button
-          aria-controls="info-panel"
-          aria-expanded={isPanelOpen}
-          className="panel-toggle"
-          onClick={() => {
-            setIsPanelOpen(true);
-          }}
-          ref={toggleRef}
-          type="button"
-        >
-          Colour theory
-        </button>
-      </div>
-      <p className="gamut-explainer">
-        Each colour space is a coordinate system; its gamut is the subset of visible colours it can
-        represent. A colour selected in one space may fall outside another&apos;s gamut, so values
-        are mapped to the nearest representable point.
-      </p>
-      <div className="gamut-layout">
-        {VIEW_DEFINITIONS.map((view) => (
-          <GamutView
-            canonical={canonical}
-            description={view.description}
-            key={view.title}
-            mode={view.mode}
-            title={view.title}
-          />
-        ))}
-      </div>
-      <InfoPanel isOpen={isPanelOpen} onClose={closePanel} />
-    </div>
-  );
-};
-
-export { GamutViews };
+export { GamutView };
+export type { GamutViewProps };

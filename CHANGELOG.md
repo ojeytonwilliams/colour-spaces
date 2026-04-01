@@ -1,3 +1,15 @@
+## [1.13.0] - 2026-04-01
+
+### Phase 9 — Dual Comparison Island Layout
+
+- Added `nanostores` and `@nanostores/react` dependencies for cross-island shared state
+- Added `src/lib/colour-store.ts` exporting a nanostore `atom<CanonicalColour>` named `canonicalStore` initialised from the default hex colour `#e63946`; moved `DEFAULT_COLOUR` constant here from `gamut-views.tsx`; covered by three unit tests (source field, sRGB channel range, constant value)
+- Decoupled `GamutView` (and all Three.js scene helpers) from the `GamutViews` composite root in `gamut-views.tsx`; exported `GamutView` and `GamutViewProps` independently; removed `GamutViews`, `VIEW_DEFINITIONS`, and the imports that only served the composite (`ColourSpacePicker`, `ColourReadout`, `InfoPanel`, `canonicalFromSrgb`, `useState`)
+- Added `src/components/colour-controls.tsx`: reads and writes `canonicalStore` via `useStore`; renders `ColourSpacePicker`, `ColourReadout`, panel toggle button, gamut explainer paragraph, and `InfoPanel` with local open/close state; no props required from the page
+- Added `src/components/srgb-view.tsx`: reads `canonicalStore` via `useStore` and renders a single `GamutView` with `mode="SRGB"`; remains mounted independently of the comparison slot
+- Added `src/components/comparison-view.tsx`: holds local `mode: 'LAB' | 'CMYK'` state (default `'LAB'`); reads `canonicalStore` via `useStore`; renders a two-button toggle and a `GamutView` for the active mode with `key={mode}` to remount on switch
+- Updated `index.astro` to mount `<ColourControls client:load />`, then a two-column `.gamut-layout` containing `<SrgbView client:load />` and `<ComparisonView client:load />`; added `.comparison-view` and `.comparison-toggle` CSS; updated responsive breakpoint from 1080 px to 720 px; removed `<GamutViews client:load />` import and usage
+
 ## [1.12.1] - 2026-04-01
 
 ### Refactor — Dead Code Removal and Structural Cleanup

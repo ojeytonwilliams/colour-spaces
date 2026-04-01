@@ -1,5 +1,7 @@
 ---
-import { GamutViews } from "../components/gamut-views";
+import { ColourControls } from "../components/colour-controls";
+import { ComparisonView } from "../components/comparison-view";
+import { SrgbView } from "../components/srgb-view";
 ---
 
 <!doctype html>
@@ -15,7 +17,11 @@ import { GamutViews } from "../components/gamut-views";
         <h1>Colour Space Visualizer</h1>
         <p>Explore sRGB, CIE L*a*b*, and CMYK gamuts side by side with independent camera controls.</p>
       </header>
-      <GamutViews client:load />
+      <ColourControls client:load />
+      <div class="gamut-layout">
+        <SrgbView client:load />
+        <ComparisonView client:load />
+      </div>
     </main>
   </body>
 </html>
@@ -55,7 +61,34 @@ import { GamutViews } from "../components/gamut-views";
   :global(.gamut-layout) {
     display: grid;
     gap: 1rem;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  :global(.comparison-view) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  :global(.comparison-toggle) {
+    display: inline-flex;
+    gap: 0.35rem;
+  }
+
+  :global(.comparison-toggle__button) {
+    background: #1e293b;
+    border: 1px solid #475569;
+    border-radius: 0.35rem;
+    color: #cbd5e1;
+    cursor: pointer;
+    font-size: 0.85rem;
+    padding: 0.3rem 0.7rem;
+  }
+
+  :global(.comparison-toggle__button--active) {
+    background: #1d4ed8;
+    border-color: #60a5fa;
+    color: #dbeafe;
   }
 
   :global(.gamut-card) {
@@ -432,7 +465,7 @@ import { GamutViews } from "../components/gamut-views";
     margin: 0 0 1rem;
   }
 
-  @media (max-width: 1080px) {
+  @media (max-width: 720px) {
     :global(.gamut-layout) {
       grid-template-columns: 1fr;
     }
