@@ -1,3 +1,14 @@
+## [1.14.1] - 2026-04-03
+
+### Refactor — ColourSpacePicker sub-component extraction
+
+- Extracted `ColourPlaneCanvas` component: consolidates the canvas ref, `useLayoutEffect` draw logic, and `aria-hidden` attribute; accepts a `generateRgba(width, height)` callback so callers own colour generation without touching the DOM
+- Replaced three per-picker `drawXPlaneCanvas` functions with `useCallback`-wrapped `generateRgba` closures inside `CmykPicker`, `LabPicker`, and `SrgbPicker`; dependency arrays are now narrower (only the slice of draft state that affects colour generation)
+- Extracted `PickerMarker` component: renders the positional marker `<div>` from pre-computed `x`/`y` fractions; removed inline `style` construction from three call sites
+- Extracted `PickerAxis` component: renders axis label `<span>` with a `direction` prop (`"x"` | `"y"`) driving the class name
+- Extracted `RangeSlider` component: wraps `<label>` + `<input type="range">` with typed props; replaced six inline `<label>/<input>` blocks across the three pickers
+- Extracted `handleBlueChange` in `SrgbPicker` from an inline arrow function to a named handler for consistency with the other pickers
+
 ## [1.14.0] - 2026-04-01
 
 ### Feature — Pointer capture for picker drag

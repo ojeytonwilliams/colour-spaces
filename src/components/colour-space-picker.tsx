@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent, ReactElement } from "react";
 import { canonicalFromCmyk, canonicalFromLab, canonicalFromSrgb } from "../lib/colour-engine.js";
 import type { CanonicalColour, CmykColor, LabColor, SrgbColor } from "../lib/colour-engine.js";
@@ -13,10 +13,10 @@ interface CmykPickerProps {
   onChange: (cmyk: CmykColor) => void;
 }
 
-interface CmykPlaneCanvasOptions {
-  canvas: HTMLCanvasElement;
-  cyan: number;
-  key: number;
+interface ColourPlaneCanvasProps {
+  generateRgba: (width: number, height: number) => Uint8ClampedArray;
+  height: number;
+  width: number;
 }
 
 interface ColourSpacePickerProps {
@@ -29,9 +29,14 @@ interface LabPickerProps {
   onChange: (lab: LabColor) => void;
 }
 
-interface LabPlaneCanvasOptions {
-  canvas: HTMLCanvasElement;
-  lightness: number;
+interface PickerAxisProps {
+  direction: "x" | "y";
+  label: string;
+}
+
+interface PickerMarkerProps {
+  x: number;
+  y: number;
 }
 
 interface PlanePoint {
@@ -39,14 +44,19 @@ interface PlanePoint {
   y: number;
 }
 
+interface RangeSliderProps {
+  id: string;
+  label: string;
+  max: number;
+  min: number;
+  onChange: (event: ChangeEvent<HTMLInputElement>) => void;
+  step: number;
+  value: number;
+}
+
 interface SrgbPickerProps {
   draft: SrgbColor;
   onChange: (srgb: SrgbColor) => void;
-}
-
-interface SrgbPlaneCanvasOptions {
-  blue: number;
-  canvas: HTMLCanvasElement;
 }
 
 type PickerMode = "CMYK" | "LAB" | "SRGB";
@@ -109,61 +119,6 @@ const usePointerHandlers = (handler: (event: PointerEvent<HTMLDivElement>) => vo
   };
 };
 
-const drawCmykPlaneCanvas = ({ canvas, cyan, key }: CmykPlaneCanvasOptions): void => {
-  const context = canvas.getContext("2d");
-
-  if (context === null) {
-    return;
-  }
-
-  const rgba = generateCmykPlaneRgba({
-    cyan,
-    height: CMYK_PLANE_HEIGHT,
-    key,
-    width: CMYK_PLANE_WIDTH,
-  });
-  const imageData = context.createImageData(CMYK_PLANE_WIDTH, CMYK_PLANE_HEIGHT);
-
-  imageData.data.set(rgba);
-  context.putImageData(imageData, 0, 0);
-};
-
-const drawLabPlaneCanvas = ({ canvas, lightness }: LabPlaneCanvasOptions): void => {
-  const context = canvas.getContext("2d");
-
-  if (context === null) {
-    return;
-  }
-
-  const rgba = generateLabPlaneRgba({
-    aMax: LAB_AXIS_MAX,
-    aMin: LAB_AXIS_MIN,
-    bMax: LAB_AXIS_MAX,
-    bMin: LAB_AXIS_MIN,
-    height: LAB_PLANE_HEIGHT,
-    lightness,
-    width: LAB_PLANE_WIDTH,
-  });
-  const imageData = context.createImageData(LAB_PLANE_WIDTH, LAB_PLANE_HEIGHT);
-
-  imageData.data.set(rgba);
-  context.putImageData(imageData, 0, 0);
-};
-
-const drawSrgbPlaneCanvas = ({ blue, canvas }: SrgbPlaneCanvasOptions): void => {
-  const context = canvas.getContext("2d");
-
-  if (context === null) {
-    return;
-  }
-
-  const rgba = generateSrgbPlaneRgba({ blue, height: SRGB_PLANE_HEIGHT, width: SRGB_PLANE_WIDTH });
-  const imageData = context.createImageData(SRGB_PLANE_WIDTH, SRGB_PLANE_HEIGHT);
-
-  imageData.data.set(rgba);
-  context.putImageData(imageData, 0, 0);
-};
-
 const useColourDraft = (value: CanonicalColour, mode: PickerMode) => {
   const [cmykDraft, setCmykDraft] = useState<CmykColor>(() => value.cmyk);
   const [labDraft, setLabDraft] = useState<LabColor>(() => value.lab);
@@ -186,16 +141,73 @@ const useColourDraft = (value: CanonicalColour, mode: PickerMode) => {
   return { cmykDraft, labDraft, setCmykDraft, setLabDraft, setSrgbDraft, srgbDraft };
 };
 
-const CmykPicker = ({ draft, onChange }: CmykPickerProps): ReactElement => {
+const ColourPlaneCanvas = ({
+  generateRgba,
+  height,
+  width,
+}: ColourPlaneCanvasProps): ReactElement => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const markerLeft = `${mapRangeToPoint(draft.y, CMYK_AXIS_MIN, CMYK_AXIS_MAX) * 100}%`;
-  const markerTop = `${(1 - mapRangeToPoint(draft.m, CMYK_AXIS_MIN, CMYK_AXIS_MAX)) * 100}%`;
 
   useLayoutEffect(() => {
-    if (canvasRef.current !== null) {
-      drawCmykPlaneCanvas({ canvas: canvasRef.current, cyan: draft.c, key: draft.k });
+    if (canvasRef.current === null) {
+      return;
     }
-  }, [draft.c, draft.k]);
+
+    const context = canvasRef.current.getContext("2d");
+
+    if (context === null) {
+      return;
+    }
+
+    const rgba = generateRgba(width, height);
+    const imageData = context.createImageData(width, height);
+
+    imageData.data.set(rgba);
+    context.putImageData(imageData, 0, 0);
+  }, [generateRgba, height, width]);
+
+  return (
+    <canvas
+      aria-hidden="true"
+      className="space-picker-plane__canvas"
+      height={height}
+      ref={canvasRef}
+      width={width}
+    />
+  );
+};
+
+const PickerAxis = ({ direction, label }: PickerAxisProps): ReactElement => (
+  <span className={`space-picker-plane__axis-${direction}`}>{label}</span>
+);
+
+const PickerMarker = ({ x, y }: PickerMarkerProps): ReactElement => (
+  <div className="space-picker-plane__marker" style={{ left: `${x * 100}%`, top: `${y * 100}%` }} />
+);
+
+const RangeSlider = ({
+  id,
+  label,
+  max,
+  min,
+  onChange,
+  step,
+  value,
+}: RangeSliderProps): ReactElement => (
+  <label className="space-picker-slider" htmlFor={id}>
+    {label}
+    <input id={id} max={max} min={min} onChange={onChange} step={step} type="range" value={value} />
+  </label>
+);
+
+const CmykPicker = ({ draft, onChange }: CmykPickerProps): ReactElement => {
+  const generateRgba = useCallback(
+    (width: number, height: number) =>
+      generateCmykPlaneRgba({ cyan: draft.c, height, key: draft.k, width }),
+    [draft.c, draft.k],
+  );
+  const markerX = mapRangeToPoint(draft.y, CMYK_AXIS_MIN, CMYK_AXIS_MAX);
+  const markerY = 1 - mapRangeToPoint(draft.m, CMYK_AXIS_MIN, CMYK_AXIS_MAX);
 
   const handlePlanePointer = (event: PointerEvent<HTMLDivElement>): void => {
     const point = getRelativePointerPosition(event);
@@ -235,55 +247,53 @@ const CmykPicker = ({ draft, onChange }: CmykPickerProps): ReactElement => {
         onPointerUp={handlePointerUp}
         role="application"
       >
-        <canvas
-          aria-hidden="true"
-          className="space-picker-plane__canvas"
+        <ColourPlaneCanvas
+          generateRgba={generateRgba}
           height={CMYK_PLANE_HEIGHT}
-          ref={canvasRef}
           width={CMYK_PLANE_WIDTH}
         />
-        <div className="space-picker-plane__marker" style={{ left: markerLeft, top: markerTop }} />
-        <span className="space-picker-plane__axis-x">Y</span>
-        <span className="space-picker-plane__axis-y">M</span>
+        <PickerMarker x={markerX} y={markerY} />
+        <PickerAxis direction="x" label="Y" />
+        <PickerAxis direction="y" label="M" />
       </div>
-      <label className="space-picker-slider" htmlFor="cmyk-cyan">
-        C
-        <input
-          id="cmyk-cyan"
-          max={CMYK_AXIS_MAX}
-          min={CMYK_AXIS_MIN}
-          onChange={handleSliderChange("c")}
-          step={0.01}
-          type="range"
-          value={draft.c}
-        />
-      </label>
-      <label className="space-picker-slider" htmlFor="cmyk-black">
-        K
-        <input
-          id="cmyk-black"
-          max={CMYK_AXIS_MAX}
-          min={CMYK_AXIS_MIN}
-          onChange={handleSliderChange("k")}
-          step={0.01}
-          type="range"
-          value={draft.k}
-        />
-      </label>
+      <RangeSlider
+        id="cmyk-cyan"
+        label="C"
+        max={CMYK_AXIS_MAX}
+        min={CMYK_AXIS_MIN}
+        onChange={handleSliderChange("c")}
+        step={0.01}
+        value={draft.c}
+      />
+      <RangeSlider
+        id="cmyk-black"
+        label="K"
+        max={CMYK_AXIS_MAX}
+        min={CMYK_AXIS_MIN}
+        onChange={handleSliderChange("k")}
+        step={0.01}
+        value={draft.k}
+      />
     </div>
   );
 };
 
 const LabPicker = ({ draft, onChange }: LabPickerProps): ReactElement => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const markerLeft = `${mapRangeToPoint(draft.b, LAB_AXIS_MIN, LAB_AXIS_MAX) * 100}%`;
-  const markerTop = `${(1 - mapRangeToPoint(draft.a, LAB_AXIS_MIN, LAB_AXIS_MAX)) * 100}%`;
-
-  useLayoutEffect(() => {
-    if (canvasRef.current !== null) {
-      drawLabPlaneCanvas({ canvas: canvasRef.current, lightness: draft.l });
-    }
-  }, [draft.l]);
+  const generateRgba = useCallback(
+    (width: number, height: number) =>
+      generateLabPlaneRgba({
+        aMax: LAB_AXIS_MAX,
+        aMin: LAB_AXIS_MIN,
+        bMax: LAB_AXIS_MAX,
+        bMin: LAB_AXIS_MIN,
+        height,
+        lightness: draft.l,
+        width,
+      }),
+    [draft.l],
+  );
+  const markerX = mapRangeToPoint(draft.b, LAB_AXIS_MIN, LAB_AXIS_MAX);
+  const markerY = 1 - mapRangeToPoint(draft.a, LAB_AXIS_MIN, LAB_AXIS_MAX);
 
   const handlePlanePointer = (event: PointerEvent<HTMLDivElement>): void => {
     const point = getRelativePointerPosition(event);
@@ -319,43 +329,35 @@ const LabPicker = ({ draft, onChange }: LabPickerProps): ReactElement => {
         onPointerUp={handlePointerUp}
         role="application"
       >
-        <canvas
-          aria-hidden="true"
-          className="space-picker-plane__canvas"
+        <ColourPlaneCanvas
+          generateRgba={generateRgba}
           height={LAB_PLANE_HEIGHT}
-          ref={canvasRef}
           width={LAB_PLANE_WIDTH}
         />
-        <div className="space-picker-plane__marker" style={{ left: markerLeft, top: markerTop }} />
-        <span className="space-picker-plane__axis-x">b*</span>
-        <span className="space-picker-plane__axis-y">a*</span>
+        <PickerMarker x={markerX} y={markerY} />
+        <PickerAxis direction="x" label="b*" />
+        <PickerAxis direction="y" label="a*" />
       </div>
-      <label className="space-picker-slider" htmlFor="lab-lightness">
-        L* (luminosity)
-        <input
-          id="lab-lightness"
-          max={LAB_LIGHTNESS_MAX}
-          min={LAB_LIGHTNESS_MIN}
-          onChange={handleLightnessChange}
-          step={1}
-          type="range"
-          value={Math.round(draft.l)}
-        />
-      </label>
+      <RangeSlider
+        id="lab-lightness"
+        label="L* (luminosity)"
+        max={LAB_LIGHTNESS_MAX}
+        min={LAB_LIGHTNESS_MIN}
+        onChange={handleLightnessChange}
+        step={1}
+        value={Math.round(draft.l)}
+      />
     </div>
   );
 };
 
 const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const markerLeft = `${mapRangeToPoint(draft.g, SRGB_AXIS_MIN, SRGB_AXIS_MAX) * 100}%`;
-  const markerTop = `${(1 - mapRangeToPoint(draft.r, SRGB_AXIS_MIN, SRGB_AXIS_MAX)) * 100}%`;
-
-  useLayoutEffect(() => {
-    if (canvasRef.current !== null) {
-      drawSrgbPlaneCanvas({ blue: draft.b, canvas: canvasRef.current });
-    }
-  }, [draft.b]);
+  const generateRgba = useCallback(
+    (width: number, height: number) => generateSrgbPlaneRgba({ blue: draft.b, height, width }),
+    [draft.b],
+  );
+  const markerX = mapRangeToPoint(draft.g, SRGB_AXIS_MIN, SRGB_AXIS_MAX);
+  const markerY = 1 - mapRangeToPoint(draft.r, SRGB_AXIS_MIN, SRGB_AXIS_MAX);
 
   const handlePlanePointer = (event: PointerEvent<HTMLDivElement>): void => {
     const point = getRelativePointerPosition(event);
@@ -370,6 +372,14 @@ const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
   const { handlePointerCancel, handlePointerDown, handlePointerMove, handlePointerUp } =
     usePointerHandlers(handlePlanePointer);
 
+  const handleBlueChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    onChange({
+      b: clamp(Number.parseFloat(event.target.value), SRGB_AXIS_MIN, SRGB_AXIS_MAX),
+      g: draft.g,
+      r: draft.r,
+    });
+  };
+
   return (
     <div className="space-picker-panel">
       <div
@@ -381,35 +391,24 @@ const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
         onPointerUp={handlePointerUp}
         role="application"
       >
-        <canvas
-          aria-hidden="true"
-          className="space-picker-plane__canvas"
+        <ColourPlaneCanvas
+          generateRgba={generateRgba}
           height={SRGB_PLANE_HEIGHT}
-          ref={canvasRef}
           width={SRGB_PLANE_WIDTH}
         />
-        <div className="space-picker-plane__marker" style={{ left: markerLeft, top: markerTop }} />
-        <span className="space-picker-plane__axis-x">G</span>
-        <span className="space-picker-plane__axis-y">R</span>
+        <PickerMarker x={markerX} y={markerY} />
+        <PickerAxis direction="x" label="G" />
+        <PickerAxis direction="y" label="R" />
       </div>
-      <label className="space-picker-slider" htmlFor="srgb-blue">
-        B
-        <input
-          id="srgb-blue"
-          max={SRGB_AXIS_MAX}
-          min={SRGB_AXIS_MIN}
-          onChange={(event) => {
-            onChange({
-              b: clamp(Number.parseFloat(event.target.value), SRGB_AXIS_MIN, SRGB_AXIS_MAX),
-              g: draft.g,
-              r: draft.r,
-            });
-          }}
-          step={0.01}
-          type="range"
-          value={draft.b}
-        />
-      </label>
+      <RangeSlider
+        id="srgb-blue"
+        label="B"
+        max={SRGB_AXIS_MAX}
+        min={SRGB_AXIS_MIN}
+        onChange={handleBlueChange}
+        step={0.01}
+        value={draft.b}
+      />
     </div>
   );
 };
