@@ -4,6 +4,19 @@
 
 The planning documents (PRD, summary and phased TODO) are in `design/prd.md`, `design/summary.md` and `design/todo.md` respectively.
 
+## Workflow
+
+If I ask you to continue
+
+1. Find the next incomplete phase in `todo.md`
+2. Find the first unchecked item in the incomplete phase
+   - If it is a `CODE` item, see the TDD section below.
+   - If it is a `TASK` item, it does not require tests even if it requires code or config.
+3. Once the phase is complete create the CHANGELOG (see below) and commit.
+4. Check:
+   - If I have asked you to complete multiple phases (e.g. "Complete phases 2 and 3" or "Complete all remaining phases") continue until that's done
+   - Otherwise stop and request my input.
+
 ## Commands
 
 ```sh
@@ -41,7 +54,7 @@ Always write tests first when working on CODE: features. Once the tests have bee
 
 ## CHANGELOG + version
 
-After a phase of the todo.md is completed, look at each of the phase's todo items. Mark them as checked if they have been completed. If any remain unchecked, implement those items before continuing.
+Look at each of the phase's todo items. Mark them as checked if they have been completed. If any remain unchecked, implement those items before continuing.
 
 Once all the phase's todo items are checked, run `pnpm test`, `pnpm lint` and `pnpm check`. Fix any errors before proceeding.
 
