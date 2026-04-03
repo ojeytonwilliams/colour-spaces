@@ -1,49 +1,11 @@
 import {
   clampChannel,
-  cmykToHex,
   generateCmykPlaneRgba,
   generateLabPlaneRgba,
   generateSrgbPlaneRgba,
-  hexToCmyk,
-  hexToLab,
-  hexToSrgb,
-  labToHex,
-  srgbToHex,
 } from "./colour-picker-utils.js";
 
-const CHANNEL_PRECISION = 3;
-
 describe("colour-picker-utils", () => {
-  it("converts hex to normalized sRGB channels", () => {
-    const result = hexToSrgb("#3366ff");
-
-    expect(result.r).toBeCloseTo(0.2, CHANNEL_PRECISION);
-    expect(result.g).toBeCloseTo(0.4, CHANNEL_PRECISION);
-    expect(result.b).toBeCloseTo(1, CHANNEL_PRECISION);
-  });
-
-  it("converts sRGB channels back to hex", () => {
-    const result = srgbToHex({ b: 1, g: 0.4, r: 0.2 });
-
-    expect(result).toBe("#3366ff");
-  });
-
-  it("round-trips hex through Lab conversion", () => {
-    const start = "#d97706";
-
-    const result = labToHex(hexToLab(start));
-
-    expect(result).toBe(start);
-  });
-
-  it("round-trips hex through CMYK conversion", () => {
-    const start = "#22d3ee";
-
-    const result = cmykToHex(hexToCmyk(start));
-
-    expect(result).toBe(start);
-  });
-
   it("clamps channel values into [0, 1]", () => {
     expect(clampChannel(-0.2)).toBe(0);
     expect(clampChannel(1.4)).toBe(1);

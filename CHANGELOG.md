@@ -1,3 +1,14 @@
+## [1.14.2] - 2026-04-03
+
+### Refactor — Remove dead code and fix duplication
+
+- Removed `PickerContainer` wrapper component: it forwarded all props 1:1 to a `<div>` with no added logic; inlined the `<div>` with `role="application"` directly in each picker
+- Reverted `onClick` block form in `ColourSpacePicker` tab buttons back to a one-liner
+- Deleted `colour-picker.tsx` (`ColourPicker` component): never imported or rendered by any production module
+- Removed hex conversion functions (`hexToSrgb`, `srgbToHex`, `hexToLab`, `labToHex`, `hexToCmyk`, `cmykToHex`) and their helpers (`toHexByte`) and dead constants (`HEX_BASE`, `HEX_COMPONENT_LENGTH`) from `colour-picker-utils.ts`; their tests were removed alongside
+- Removed dead `.colour-picker*` CSS rules from `index.astro`
+- Exported `mapPointToRange` from `colour-picker-utils.ts` and removed the duplicate private definition in `colour-space-picker.tsx`
+
 ## [1.14.1] - 2026-04-03
 
 ### Refactor — ColourSpacePicker sub-component extraction

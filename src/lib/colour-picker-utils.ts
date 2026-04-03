@@ -1,11 +1,8 @@
-import { cmykToSrgb, labToSrgb, srgbToCmyk, srgbToLab } from "./colour-engine.js";
-import type { CmykColor, LabColor, SrgbColor } from "./colour-engine.js";
+import { cmykToSrgb, labToSrgb } from "./colour-engine.js";
 
 const CHANNEL_MAX = 1;
 const CHANNEL_MIN = 0;
 const RGBA_CHANNEL_COUNT = 4;
-const HEX_BASE = 16;
-const HEX_COMPONENT_LENGTH = 2;
 const HEX_MAX_CHANNEL = 255;
 const PIXEL_ALPHA_OPAQUE = 255;
 
@@ -36,29 +33,6 @@ interface SrgbPlaneOptions {
 }
 
 const clampChannel = (value: number): number => Math.max(CHANNEL_MIN, Math.min(CHANNEL_MAX, value));
-
-const toHexByte = (value: number): string => {
-  const rounded = Math.round(clampChannel(value) * HEX_MAX_CHANNEL);
-
-  return rounded.toString(HEX_BASE).padStart(HEX_COMPONENT_LENGTH, "0");
-};
-
-const hexToSrgb = (hex: string): SrgbColor => ({
-  b: parseInt(hex.slice(5, 7), HEX_BASE) / HEX_MAX_CHANNEL,
-  g: parseInt(hex.slice(3, 5), HEX_BASE) / HEX_MAX_CHANNEL,
-  r: parseInt(hex.slice(1, 3), HEX_BASE) / HEX_MAX_CHANNEL,
-});
-
-const srgbToHex = (srgb: SrgbColor): string =>
-  `#${toHexByte(srgb.r)}${toHexByte(srgb.g)}${toHexByte(srgb.b)}`;
-
-const hexToLab = (hex: string): LabColor => srgbToLab(hexToSrgb(hex));
-
-const labToHex = (lab: LabColor): string => srgbToHex(labToSrgb(lab));
-
-const hexToCmyk = (hex: string): CmykColor => srgbToCmyk(hexToSrgb(hex));
-
-const cmykToHex = (cmyk: CmykColor): string => srgbToHex(cmykToSrgb(cmyk));
 
 const generateLabPlaneRgba = ({
   width,
@@ -145,14 +119,9 @@ const generateSrgbPlaneRgba = ({ blue, height, width }: SrgbPlaneOptions): Uint8
 
 export {
   clampChannel,
-  cmykToHex,
   generateCmykPlaneRgba,
   generateLabPlaneRgba,
   generateSrgbPlaneRgba,
-  hexToCmyk,
-  hexToLab,
-  hexToSrgb,
-  labToHex,
-  srgbToHex,
+  mapPointToRange,
 };
 export type { CmykPlaneOptions, LabPlaneOptions, SrgbPlaneOptions };

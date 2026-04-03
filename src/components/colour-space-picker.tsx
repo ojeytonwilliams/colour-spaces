@@ -6,6 +6,7 @@ import {
   generateCmykPlaneRgba,
   generateLabPlaneRgba,
   generateSrgbPlaneRgba,
+  mapPointToRange,
 } from "../lib/colour-picker-utils.js";
 
 interface CmykPickerProps {
@@ -79,9 +80,6 @@ const SRGB_PLANE_WIDTH = 208;
 
 const clamp = (value: number, min: number, max: number): number =>
   Math.max(min, Math.min(max, value));
-
-const mapPointToRange = (point: number, min: number, max: number): number =>
-  min + point * (max - min);
 
 const mapRangeToPoint = (value: number, min: number, max: number): number =>
   (clamp(value, min, max) - min) / (max - min);
