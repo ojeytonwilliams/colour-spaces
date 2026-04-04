@@ -123,20 +123,12 @@ const useColourDraft = (value: CanonicalColour, mode: PickerMode) => {
   const [srgbDraft, setSrgbDraft] = useState<SrgbColor>(() => value.srgb);
 
   useEffect(() => {
-    if (mode !== "CMYK") {
-      setCmykDraft(value.cmyk);
-    }
-
-    if (mode !== "LAB") {
-      setLabDraft(value.lab);
-    }
-
-    if (mode !== "SRGB") {
-      setSrgbDraft(value.srgb);
-    }
+    setCmykDraft(value.cmyk);
+    setLabDraft(value.lab);
+    setSrgbDraft(value.srgb);
   }, [mode, value]);
 
-  return { cmykDraft, labDraft, setCmykDraft, setLabDraft, setSrgbDraft, srgbDraft };
+  return { cmykDraft, labDraft, srgbDraft };
 };
 
 const ColourPlaneCanvas = ({
@@ -413,8 +405,7 @@ const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
 
 const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactElement => {
   const [mode, setMode] = useState<PickerMode>("SRGB");
-  const { cmykDraft, labDraft, setCmykDraft, setLabDraft, setSrgbDraft, srgbDraft } =
-    useColourDraft(value, mode);
+  const { cmykDraft, labDraft, srgbDraft } = useColourDraft(value, mode);
 
   return (
     <section className="colour-space-picker">
@@ -437,31 +428,13 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
         ))}
       </div>
       {mode === "SRGB" ? (
-        <SrgbPicker
-          draft={srgbDraft}
-          onChange={(srgb) => {
-            setSrgbDraft(srgb);
-            onChange(canonicalFromSrgb(srgb));
-          }}
-        />
+        <SrgbPicker draft={srgbDraft} onChange={(srgb) => onChange(canonicalFromSrgb(srgb))} />
       ) : null}
       {mode === "LAB" ? (
-        <LabPicker
-          draft={labDraft}
-          onChange={(lab) => {
-            setLabDraft(lab);
-            onChange(canonicalFromLab(lab));
-          }}
-        />
+        <LabPicker draft={labDraft} onChange={(lab) => onChange(canonicalFromLab(lab))} />
       ) : null}
       {mode === "CMYK" ? (
-        <CmykPicker
-          draft={cmykDraft}
-          onChange={(cmyk) => {
-            setCmykDraft(cmyk);
-            onChange(canonicalFromCmyk(cmyk));
-          }}
-        />
+        <CmykPicker draft={cmykDraft} onChange={(cmyk) => onChange(canonicalFromCmyk(cmyk))} />
       ) : null}
     </section>
   );

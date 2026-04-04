@@ -1,3 +1,11 @@
+## [1.14.3] - 2026-04-04
+
+### Refactor — Simplify colour draft hook and callbacks
+
+- Removed skip-current-mode guards in `useColourDraft`'s `useEffect`: the canonical round-trip is lossless (each `canonicalFrom*` function stores the source values verbatim), so resetting all drafts on every value change has no visible effect
+- Removed draft setters from `useColourDraft`'s return value; picker `onChange` callbacks now call `onChange(canonical)` directly without redundant optimistic draft updates
+- Collapsed block-form arrow function callbacks to one-liners in `ColourSpacePicker` and `ColourControls`
+
 ## [1.14.2] - 2026-04-03
 
 ### Refactor — Remove dead code and fix duplication

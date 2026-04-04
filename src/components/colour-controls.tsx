@@ -19,20 +19,13 @@ const ColourControls = (): ReactElement => {
   return (
     <div>
       <div className="gamut-controls">
-        <ColourSpacePicker
-          onChange={(c) => {
-            canonicalStore.set(c);
-          }}
-          value={canonical}
-        />
+        <ColourSpacePicker onChange={(c) => canonicalStore.set(c)} value={canonical} />
         <ColourReadout canonical={canonical} />
         <button
           aria-controls="info-panel"
           aria-expanded={isPanelOpen}
           className="panel-toggle"
-          onClick={() => {
-            setIsPanelOpen(true);
-          }}
+          onClick={() => setIsPanelOpen(true)}
           ref={toggleRef}
           type="button"
         >
