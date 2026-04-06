@@ -22,7 +22,12 @@ import {
 import type { Material } from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ConvexGeometry } from "three/examples/jsm/geometries/ConvexGeometry.js";
-import { cmykKSlicePoints, isOutOfGamut, srgbGamutPoints } from "../lib/colour-engine.js";
+import {
+  cmykKSlicePoints,
+  hslToSrgb,
+  isOutOfGamut,
+  srgbGamutPoints,
+} from "../lib/colour-engine.js";
 import type { CanonicalColour, GamutSpace } from "../lib/colour-engine.js";
 import {
   getCameraKeyAction,
@@ -50,6 +55,12 @@ interface GamutViewProps {
 }
 
 const CONVEX_MIN_POINTS = 4;
+const HSL_CYLINDER_FILL_OPACITY = 0.8;
+const HSL_CYLINDER_H_SEGMENTS = 36;
+const HSL_CYLINDER_L_SEGMENTS = 16;
+const HSL_CYLINDER_RADIUS = 0.5;
+const HSL_DEGREES_TO_RADIANS = Math.PI / 180;
+const HSL_HEIGHT_OFFSET = 0.5;
 const LAB_AXIS_OPACITY = 0.8;
 const LAB_SRGB_HULL_EDGE_COLOR = "#93c5fd";
 const LAB_SRGB_HULL_EDGE_OPACITY = 0.85;
@@ -98,10 +109,8 @@ const getGamutSpace = (mode: GamutViewMode): GamutSpace => {
       return "CMYK";
     }
 
-    case "LAB": {
-      return "SRGB";
-    }
-
+    case "HSL":
+    case "LAB":
     case "SRGB": {
       return "SRGB";
     }
@@ -280,10 +289,76 @@ const createCmykGroup = (): Group => {
   return group;
 };
 
+const createHslCylinderGroup = (): Group => {
+  const group = new Group();
+  const hSteps = HSL_CYLINDER_H_SEGMENTS;
+  const lSteps = HSL_CYLINDER_L_SEGMENTS;
+  const positions: number[] = [];
+  const colors: number[] = [];
+  const indices: number[] = [];
+
+  for (let li = 0; li <= lSteps; li += 1) {
+    const l = li / lSteps;
+    const y = l - HSL_HEIGHT_OFFSET;
+
+    for (let hi = 0; hi < hSteps; hi += 1) {
+      const h = (hi / hSteps) * 360;
+      const radians = h * HSL_DEGREES_TO_RADIANS;
+
+      positions.push(
+        HSL_CYLINDER_RADIUS * Math.cos(radians),
+        y,
+        HSL_CYLINDER_RADIUS * Math.sin(radians),
+      );
+
+      const srgb = hslToSrgb({ h, l, s: 1 });
+
+      colors.push(srgb.r, srgb.g, srgb.b);
+    }
+  }
+
+  for (let li = 0; li < lSteps; li += 1) {
+    for (let hi = 0; hi < hSteps; hi += 1) {
+      const curr = li * hSteps + hi;
+      const next = li * hSteps + ((hi + 1) % hSteps);
+      const currUp = (li + 1) * hSteps + hi;
+      const nextUp = (li + 1) * hSteps + ((hi + 1) % hSteps);
+
+      indices.push(curr, next, currUp);
+      indices.push(next, nextUp, currUp);
+    }
+  }
+
+  const geometry = new BufferGeometry();
+
+  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+  geometry.computeVertexNormals();
+
+  group.add(
+    new Mesh(
+      geometry,
+      new MeshPhongMaterial({
+        opacity: HSL_CYLINDER_FILL_OPACITY,
+        side: DoubleSide,
+        transparent: true,
+        vertexColors: true,
+      }),
+    ),
+  );
+
+  return group;
+};
+
 const createGamutObject = (mode: GamutViewMode): Group => {
   switch (mode) {
     case "CMYK": {
       return createCmykGroup();
+    }
+
+    case "HSL": {
+      return createHslCylinderGroup();
     }
 
     case "LAB": {

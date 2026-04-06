@@ -4,6 +4,7 @@ import {
   getLabAxisDefinitions,
   getMarkerPosition,
   partitionByGamut,
+  toHslScenePosition,
   toLabScenePosition,
 } from "./gamut-view-utils.js";
 import { canonicalFromLab, canonicalFromSrgb } from "./colour-engine.js";
@@ -34,6 +35,39 @@ describe("gamut-view-utils", () => {
     const result = getKeyboardBindingRows();
 
     expect(result).toHaveLength(4);
+  });
+});
+
+describe(toHslScenePosition, () => {
+  it("maps hue 0 saturation 1 lightness 0.5 to the positive-x cylinder equator", () => {
+    const result = toHslScenePosition({ h: 0, l: 0.5, s: 1 });
+
+    expect(result[0]).toBeCloseTo(0.5, 3);
+    expect(result[1]).toBeCloseTo(0, 3);
+    expect(result[2]).toBeCloseTo(0, 3);
+  });
+
+  it("maps hue 90 saturation 1 lightness 0.5 to the positive-z cylinder equator", () => {
+    const result = toHslScenePosition({ h: 90, l: 0.5, s: 1 });
+
+    expect(result[0]).toBeCloseTo(0, 3);
+    expect(result[1]).toBeCloseTo(0, 3);
+    expect(result[2]).toBeCloseTo(0.5, 3);
+  });
+
+  it("maps saturation 0 to the cylinder axis regardless of hue", () => {
+    const result = toHslScenePosition({ h: 120, l: 0.5, s: 0 });
+
+    expect(result[0]).toBeCloseTo(0, 3);
+    expect(result[2]).toBeCloseTo(0, 3);
+  });
+
+  it("maps lightness to vertical height centred on zero", () => {
+    const top = toHslScenePosition({ h: 0, l: 1, s: 0 });
+    const bottom = toHslScenePosition({ h: 0, l: 0, s: 0 });
+
+    expect(top[1]).toBeCloseTo(0.5, 3);
+    expect(bottom[1]).toBeCloseTo(-0.5, 3);
   });
 });
 
@@ -75,6 +109,26 @@ describe(getMarkerPosition, () => {
 
     expect(result[0]).toBeCloseTo(0, 3);
     expect(result[1]).toBeCloseTo(-1, 3);
+    expect(result[2]).toBeCloseTo(0, 3);
+  });
+
+  it("returns the cylinder equator for pure red in HSL mode", () => {
+    const canonical = canonicalFromSrgb({ b: 0, g: 0, r: 1 });
+
+    const result = getMarkerPosition("HSL", canonical);
+
+    expect(result[0]).toBeCloseTo(0.5, 3);
+    expect(result[1]).toBeCloseTo(0, 3);
+    expect(result[2]).toBeCloseTo(0, 3);
+  });
+
+  it("returns the cylinder top for white in HSL mode", () => {
+    const canonical = canonicalFromSrgb({ b: 1, g: 1, r: 1 });
+
+    const result = getMarkerPosition("HSL", canonical);
+
+    expect(result[0]).toBeCloseTo(0, 3);
+    expect(result[1]).toBeCloseTo(0.5, 3);
     expect(result[2]).toBeCloseTo(0, 3);
   });
 

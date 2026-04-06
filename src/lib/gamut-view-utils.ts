@@ -1,5 +1,5 @@
-import { isInSrgbGamut } from "./colour-engine.js";
-import type { CanonicalColour, LabColor } from "./colour-engine.js";
+import { hslFromCanonical, isInSrgbGamut } from "./colour-engine.js";
+import type { CanonicalColour, HslColor, LabColor } from "./colour-engine.js";
 
 interface LabAxisDefinition {
   color: string;
@@ -17,7 +17,7 @@ type CameraKeyAction =
   | "ZOOM_IN"
   | "ZOOM_OUT";
 
-type GamutViewMode = "CMYK" | "LAB" | "SRGB";
+type GamutViewMode = "CMYK" | "HSL" | "LAB" | "SRGB";
 
 interface KeyboardBindingRow {
   action: string;
@@ -29,6 +29,9 @@ interface LabGamutPartition {
   outSrgb: LabColor[];
 }
 
+const HSL_CYLINDER_RADIUS = 0.5;
+const HSL_DEGREES_TO_RADIANS = Math.PI / 180;
+const HSL_HEIGHT_OFFSET = 0.5;
 const LAB_AXIS_SCALE = 100;
 const LAB_LIGHTNESS_OFFSET = 1;
 const LAB_LIGHTNESS_SCALE = 50;
@@ -71,6 +74,16 @@ const getCameraKeyAction = (key: string): CameraKeyAction | undefined => CAMERA_
 
 const getKeyboardBindingRows = (): KeyboardBindingRow[] => KEYBOARD_BINDING_ROWS;
 
+const toHslScenePosition = (hsl: HslColor): [number, number, number] => {
+  const radians = hsl.h * HSL_DEGREES_TO_RADIANS;
+
+  return [
+    hsl.s * HSL_CYLINDER_RADIUS * Math.cos(radians),
+    hsl.l - HSL_HEIGHT_OFFSET,
+    hsl.s * HSL_CYLINDER_RADIUS * Math.sin(radians),
+  ];
+};
+
 const getMarkerPosition = (
   mode: GamutViewMode,
   canonical: CanonicalColour,
@@ -79,6 +92,10 @@ const getMarkerPosition = (
     const { srgb } = canonical;
 
     return [srgb.r - SRGB_CUBE_HALF, srgb.g - SRGB_CUBE_HALF, srgb.b - SRGB_CUBE_HALF];
+  }
+
+  if (mode === "HSL") {
+    return toHslScenePosition(hslFromCanonical(canonical));
   }
 
   return toLabScenePosition(canonical.lab);
@@ -123,6 +140,7 @@ export {
   getLabAxisDefinitions,
   getMarkerPosition,
   partitionByGamut,
+  toHslScenePosition,
   toLabScenePosition,
 };
 export type {

@@ -171,7 +171,7 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 13 — HSL Cylinder 3D View
 
-- [ ] CODE: Add `mode="HSL"` to `GamutView` rendering an HSL cylinder geometry
+- [x] CODE: Add `mode="HSL"` to `GamutView` rendering an HSL cylinder geometry
   - Feature: HSL cylinder 3D view
   - Acceptance: `GamutView` with `mode="HSL"` renders an HSL cylinder with H mapped to angle (0–360°), S mapped to radial distance from centre (0–1), and L mapped to vertical height (0–1); the cylinder surface uses per-vertex colour derived from H/S/L coordinates; the selected-colour marker is correctly positioned on the cylinder surface using `hslFromCanonical`; the cylinder is rotatable and zoomable via the same controls as the existing sRGB/LAB/CMYK views; existing modes are unaffected
 

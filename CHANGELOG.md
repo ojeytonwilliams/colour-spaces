@@ -1,3 +1,13 @@
+## [1.16.0] - 2026-04-06
+
+### Feature — HSL cylinder 3D view
+
+- Extended `GamutViewMode` to include `"HSL"`
+- Added `toHslScenePosition` to `gamut-view-utils.ts`; maps H → angle, S → radial distance (0–0.5), L → vertical height centred on 0; exported and unit-tested
+- Updated `getMarkerPosition` to handle `"HSL"` mode via `hslFromCanonical` + `toHslScenePosition`
+- Updated `getGamutSpace` to map `"HSL"` → `"SRGB"` (HSL shares the sRGB gamut)
+- Added `createHslCylinderGroup` to `gamut-views.tsx`; renders a per-vertex-coloured cylinder surface (S=1, 36×16 grid) with `DoubleSide` transparency; existing modes are unaffected
+
 ## [1.15.0] - 2026-04-06
 
 ### Feature — HSL colour engine and picker
