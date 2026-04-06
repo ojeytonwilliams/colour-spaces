@@ -198,11 +198,11 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 16 — Readout, InfoPanel, and Layout Wiring
 
-- [ ] CODE: Update `ColourReadout` to display values for all four spaces: sRGB, HSL, CIE L\*a\*b\*, and CMYK
+- [x] CODE: Update `ColourReadout` to display values for all four spaces: sRGB, HSL, CIE L\*a\*b\*, and CMYK
   - Feature: Four-space readout
   - Acceptance: Readout shows a row each for (R,G,B), (H°,S%,L%), (L\*,a\*,b\*), and (C,M,Y,K); HSL row uses `hslFromCanonical`; clipped indicator logic applies to the sRGB and CMYK rows as before; HSL row is never clipped (it shares the sRGB gamut)
 
-- [ ] TASK: Update `index.astro` layout to place `LeftSpacePanel` and `RightSpacePanel` side by side with `ColourReadout` below (or inline) and `InfoPanel` accessible via a persistent toggle button
+- [x] TASK: Update `index.astro` layout to place `LeftSpacePanel` and `RightSpacePanel` side by side with `ColourReadout` below (or inline) and `InfoPanel` accessible via a persistent toggle button
   - Acceptance: Page mounts `<LeftSpacePanel client:load />`, `<RightSpacePanel client:load />`, `ColourReadout` (reading canonicalStore), and `InfoPanel` toggle; `ColourControls` picker section is fully removed; layout remains usable at 1280px+ viewport
 
 ---

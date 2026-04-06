@@ -15,13 +15,13 @@ import { RightSpacePanel } from "../components/right-space-panel";
     <main>
       <header>
         <h1>Colour Space Visualizer</h1>
-        <p>Explore sRGB, CIE L*a*b*, and CMYK gamuts side by side with independent camera controls.</p>
+        <p>Explore sRGB, HSL, CIE L*a*b*, and CMYK colour spaces side by side. Pick a colour in any space and see it projected across all others.</p>
       </header>
-      <ColourControls client:load />
       <div class="gamut-layout">
         <LeftSpacePanel client:load />
         <RightSpacePanel client:load />
       </div>
+      <ColourControls client:load />
     </main>
   </body>
 </html>

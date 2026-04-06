@@ -1,3 +1,10 @@
+## [1.19.0] - 2026-04-06
+
+### Feature — Four-space readout and layout wiring
+
+- Updated `ColourReadout` to display four rows: sRGB, HSL (H°, S%, L% via `hslFromCanonical`), L*a*b\*, and CMYK; HSL row carries no clipped flag (HSL shares the sRGB gamut); CMYK row now shows a clipped flag when the selection is outside sRGB
+- Updated `index.astro`: gamut layout (LeftSpacePanel + RightSpacePanel side by side) is now above `ColourControls` (readout + info-panel toggle), placing the readout below the 3D views; page description updated to mention all four spaces
+
 ## [1.18.0] - 2026-04-06
 
 ### Feature — RightSpacePanel island (CIELab ↔ CMYK right column)
