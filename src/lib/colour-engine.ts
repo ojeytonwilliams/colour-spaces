@@ -22,10 +22,16 @@ interface SrgbColor {
 interface CanonicalColour {
   cmyk: CmykColor;
   lab: LabColor;
-  source: "CMYK" | "LAB" | "SRGB";
+  source: "CMYK" | "HSL" | "LAB" | "SRGB";
   srgb: SrgbColor;
   srgbClipped: boolean;
   srgbDelta: number;
+}
+
+interface HslColor {
+  h: number;
+  l: number;
+  s: number;
 }
 
 interface SrgbMappingResult {
@@ -43,6 +49,8 @@ const CHANNEL_MIN = 0;
 const DEFAULT_K_SLICE_SAMPLES = 8;
 const DEFAULT_SRGB_BOUNDARY_SAMPLES = 8;
 const EPSILON = 1e-4;
+const HSL_HUE_MAX = 360;
+const HSL_HUE_SECTOR = 60;
 const LAB_LIGHTNESS_MAX = 100;
 const LAB_LIGHTNESS_MIN = 0;
 const LAB_VISIBLE_CHROMA_EXPONENT = 0.85;
@@ -286,6 +294,74 @@ const isOutOfGamut = (lab: LabColor, target: GamutSpace): boolean => {
   }
 };
 
+const srgbToHsl = (input: SrgbInput): HslColor => {
+  const { b, g, r } = normalizeSrgbInput(input);
+  const max = Math.max(r, g, b);
+  const min = Math.min(r, g, b);
+  const l = (max + min) / 2;
+
+  if (max - min < EPSILON) {
+    return { h: 0, l, s: 0 };
+  }
+
+  const d = max - min;
+  const s = d / (1 - Math.abs(2 * l - 1));
+
+  let hSector: number;
+  if (max === r) {
+    hSector = ((g - b) / d + HSL_HUE_MAX / HSL_HUE_SECTOR) % (HSL_HUE_MAX / HSL_HUE_SECTOR);
+  } else if (max === g) {
+    hSector = (b - r) / d + 2;
+  } else {
+    hSector = (r - g) / d + 4;
+  }
+
+  return { h: hSector * HSL_HUE_SECTOR, l, s };
+};
+
+const hslToSrgb = (hsl: HslColor): SrgbColor => {
+  const { h, l, s } = hsl;
+  const chroma = (1 - Math.abs(2 * l - 1)) * s;
+  const x = chroma * (1 - Math.abs(((h / HSL_HUE_SECTOR) % 2) - 1));
+  const m = l - chroma / 2;
+
+  let r1: number;
+  let g1: number;
+  let b1: number;
+
+  if (h < HSL_HUE_SECTOR) {
+    [r1, g1, b1] = [chroma, x, 0];
+  } else if (h < HSL_HUE_SECTOR * 2) {
+    [r1, g1, b1] = [x, chroma, 0];
+  } else if (h < HSL_HUE_SECTOR * 3) {
+    [r1, g1, b1] = [0, chroma, x];
+  } else if (h < HSL_HUE_SECTOR * 4) {
+    [r1, g1, b1] = [0, x, chroma];
+  } else if (h < HSL_HUE_SECTOR * 5) {
+    [r1, g1, b1] = [x, 0, chroma];
+  } else {
+    [r1, g1, b1] = [chroma, 0, x];
+  }
+
+  return { b: b1 + m, g: g1 + m, r: r1 + m };
+};
+
+const hslFromCanonical = (canonical: CanonicalColour): HslColor => srgbToHsl(canonical.srgb);
+
+const canonicalFromHsl = (hsl: HslColor): CanonicalColour => {
+  const srgb = hslToSrgb(hsl);
+  const lab = srgbToLab(srgb);
+
+  return {
+    cmyk: srgbToCmyk(srgb),
+    lab,
+    source: "HSL",
+    srgb,
+    srgbClipped: false,
+    srgbDelta: 0,
+  };
+};
+
 const canonicalFromLab = (lab: LabColor): CanonicalColour => {
   const mapped = labToSrgbMapped(lab);
 
@@ -395,16 +471,28 @@ const cmykKSlicePoints = (key: number, samples = DEFAULT_K_SLICE_SAMPLES): LabCo
 
 export {
   canonicalFromCmyk,
+  canonicalFromHsl,
   canonicalFromLab,
   canonicalFromSrgb,
   cmykKSlicePoints,
   cmykToSrgb,
+  hslFromCanonical,
+  hslToSrgb,
   isInSrgbGamut,
   isOutOfGamut,
   labToSrgb,
   labToSrgbMapped,
   srgbGamutPoints,
   srgbToCmyk,
+  srgbToHsl,
   srgbToLab,
 };
-export type { CanonicalColour, CmykColor, GamutSpace, LabColor, SrgbColor, SrgbMappingResult };
+export type {
+  CanonicalColour,
+  CmykColor,
+  GamutSpace,
+  HslColor,
+  LabColor,
+  SrgbColor,
+  SrgbMappingResult,
+};

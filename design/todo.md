@@ -145,18 +145,7 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 - [x] TASK: Update `index.astro` to mount the three new islands
   - Acceptance: Page mounts `<ColourControls client:load />`, `<SrgbView client:load />`, and `<ComparisonView client:load />` using static Astro layout markup for the two-column view; the old `<GamutViews client:load />` import and usage are removed
 
-## Phase 10 — Validation and Release Readiness
-
-- [ ] TASK: Add focused integration tests for the new picker model, clipped/out-of-gamut workflows, and LAB embedded-hull visibility paths
-  - Acceptance: Tests cover at least one in-sRGB and one out-of-sRGB selection path from each picker mode, plus one LAB-view case asserting presence of both reference and embedded boundary layers
-
-- [ ] TASK: Run quality gates (`pnpm test --run`, `pnpm lint`, `pnpm check`) and resolve only PRD-alignment-related failures
-  - Acceptance: All three commands pass with no regressions introduced by transformation changes, including LAB axis/hull rendering updates
-
-- [ ] TASK: Perform manual accessibility review of keyboard flow and non-colour-only out-of-gamut cues
-  - Acceptance: Full interaction loop is keyboard-operable, and embedded sRGB hull vs surrounding LAB-only region remains understandable without colour perception
-
-## Phase 11 — Pointer Capture for Picker Drag
+## Phase 10 — Pointer Capture for Picker Drag
 
 - [x] CODE: Use pointer capture so picker planes track the pointer when dragged outside the element bounds
   - Feature: Drag-outside-bounds tracking
@@ -164,23 +153,23 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ---
 
-## Phase 12 — HSL Colour Engine Support
+## Phase 11 — HSL Colour Engine Support
 
-- [ ] CODE: Add HSL ↔ sRGB and HSL ↔ canonical conversions to the colour-engine module
+- [x] CODE: Add HSL ↔ sRGB and HSL ↔ canonical conversions to the colour-engine module
   - Feature: HSL conversion API
   - Acceptance: `colour-engine.ts` exports `srgbToHsl`, `hslToSrgb`, `hslFromCanonical`, and `canonicalFromHsl`; `srgbToHsl` / `hslToSrgb` are inverse round-trips for all sRGB gamut colours within floating-point tolerance; `hslFromCanonical` / `canonicalFromHsl` are consistent with the existing `srgbFromCanonical` / `canonicalFromSrgb` pattern; tests cover known reference vectors (e.g. pure red → `{h:0, s:1, l:0.5}`) and an achromatic edge case (`{r:0.5,g:0.5,b:0.5}` → `{h:0, s:0, l:0.5}`)
 
 ---
 
-## Phase 13 — HSL Picker Component
+## Phase 12 — HSL Picker Component
 
-- [ ] CODE: Add `'HSL'` mode to `ColourSpacePicker` with a rectangular H×S 2D plane and an L slider
+- [x] CODE: Add `'HSL'` mode to `ColourSpacePicker` with a rectangular H×S 2D plane and an L slider
   - Feature: HSL rectangular picker
   - Acceptance: `ColourSpacePicker` renders an H (x-axis, 0–360°) × S (y-axis, 0–1) 2D plane with a gradient background showing the full hue range; an L slider below controls lightness (0–1); selecting a point or moving the slider calls `onChange` with the updated `CanonicalColour`; the marker reflects the current canonical state expressed in HSL coordinates; gradient renders the hue strip across x and a saturation fade across y; existing sRGB, LAB, and CMYK picker modes are unaffected
 
 ---
 
-## Phase 14 — HSL Cylinder 3D View
+## Phase 13 — HSL Cylinder 3D View
 
 - [ ] CODE: Add `mode="HSL"` to `GamutView` rendering an HSL cylinder geometry
   - Feature: HSL cylinder 3D view
@@ -188,7 +177,7 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ---
 
-## Phase 15 — Left SpacePanel Island (RGB ↔ HSL)
+## Phase 14 — Left SpacePanel Island (RGB ↔ HSL)
 
 - [ ] CODE: Create `LeftSpacePanel` island component that combines the left-column toggle, picker, and 3D view
   - Feature: Switchable left-column island
@@ -199,7 +188,7 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ---
 
-## Phase 16 — Right SpacePanel Island (CIELab ↔ CMYK)
+## Phase 15 — Right SpacePanel Island (CIELab ↔ CMYK)
 
 - [ ] CODE: Refactor `ComparisonView` into `RightSpacePanel` that mirrors the left-column structure with a CIELab|CMYK toggle, picker, and 3D view
   - Feature: Switchable right-column island
@@ -207,7 +196,7 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ---
 
-## Phase 17 — Readout, InfoPanel, and Layout Wiring
+## Phase 16 — Readout, InfoPanel, and Layout Wiring
 
 - [ ] CODE: Update `ColourReadout` to display values for all four spaces: sRGB, HSL, CIE L\*a\*b\*, and CMYK
   - Feature: Four-space readout
@@ -218,7 +207,7 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ---
 
-## Phase 18 — Validation and Release Readiness
+## Phase 17 — Validation and Release Readiness
 
 - [ ] TASK: Add integration tests for the HSL picker → canonical → HSL cylinder projection round-trip
   - Acceptance: Test selects an HSL colour via `canonicalFromHsl`, projects it with `hslFromCanonical`, and asserts the result matches within epsilon; test covers at least one hue, one achromatic, and one out-of-sRGB case (confirm HSL is always in-sRGB-gamut)

@@ -32,7 +32,7 @@ describe(ColourSpacePicker, () => {
   it("renders a tab for each picker mode", () => {
     renderPicker();
 
-    expect(screen.getAllByRole("tab")).toHaveLength(3);
+    expect(screen.getAllByRole("tab")).toHaveLength(4);
   });
 
   it("starts with the SRGB tab selected", () => {
@@ -92,9 +92,28 @@ describe(ColourSpacePicker, () => {
 
     await user.click(screen.getByRole("tab", { name: "LAB" }));
     await user.click(screen.getByRole("tab", { name: "CMYK" }));
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
     await user.click(screen.getByRole("tab", { name: "SRGB" }));
 
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("marks the HSL tab as selected after clicking it", async () => {
+    const user = userEvent.setup();
+    renderPicker();
+
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
+
+    expect(screen.getByRole("tab", { name: "HSL" })).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("shows the HSL graph after switching to HSL mode", async () => {
+    const user = userEvent.setup();
+    renderPicker();
+
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
+
+    expect(screen.getByRole("application", { name: "HSL graph" })).toBeInTheDocument();
   });
 
   // ── sRGB slider ───────────────────────────────────────────────────────────
@@ -147,6 +166,21 @@ describe(ColourSpacePicker, () => {
     expect(onChange.mock.lastCall![0].cmyk.k).toBe(0.3);
   });
 
+  // ── HSL slider ────────────────────────────────────────────────────────────
+
+  it("calls onChange with updated lightness when the HSL L slider changes", async () => {
+    const onChange = makeMock();
+    const user = userEvent.setup();
+    renderPicker(onChange);
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
+
+    fireEvent.change(screen.getByRole("slider", { name: "L (lightness)" }), {
+      target: { value: "0.7" },
+    });
+
+    expect(onChange.mock.lastCall![0].source).toBe("HSL");
+  });
+
   // ── Pointer plane ─────────────────────────────────────────────────────────
 
   it("calls onChange when the sRGB plane receives a pointer down event", () => {
@@ -154,6 +188,20 @@ describe(ColourSpacePicker, () => {
     renderPicker(onChange);
 
     const plane = screen.getByRole("application", { name: "sRGB graph" });
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
+
+    fireEvent.pointerDown(plane, { clientX: 50, clientY: 50 });
+
+    expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  it("calls onChange when the HSL plane receives a pointer down event", async () => {
+    const onChange = makeMock();
+    const user = userEvent.setup();
+    renderPicker(onChange);
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
+
+    const plane = screen.getByRole("application", { name: "HSL graph" });
     vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
 
     fireEvent.pointerDown(plane, { clientX: 50, clientY: 50 });

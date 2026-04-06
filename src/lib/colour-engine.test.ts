@@ -1,14 +1,18 @@
 import {
   canonicalFromCmyk,
+  canonicalFromHsl,
   canonicalFromLab,
   canonicalFromSrgb,
   cmykKSlicePoints,
   cmykToSrgb,
+  hslFromCanonical,
+  hslToSrgb,
   isOutOfGamut,
   labToSrgb,
   labToSrgbMapped,
   srgbGamutPoints,
   srgbToCmyk,
+  srgbToHsl,
   srgbToLab,
 } from "./colour-engine.js";
 
@@ -290,5 +294,109 @@ describe("colour-engine", () => {
     const delta = Math.hypot(deltaA, deltaB, deltaL);
 
     expect(delta).toBeGreaterThan(LAB_TOLERANCE);
+  });
+
+  // SrgbToHsl
+  it("converts pure red sRGB to HSL {h:0, s:1, l:0.5}", () => {
+    const result = srgbToHsl({ b: 0, g: 0, r: 1 });
+
+    expect(result.h).toBeCloseTo(0, CHANNEL_PRECISION);
+    expect(result.s).toBeCloseTo(1, CHANNEL_PRECISION);
+    expect(result.l).toBeCloseTo(0.5, CHANNEL_PRECISION);
+  });
+
+  it("converts achromatic sRGB {r:0.5,g:0.5,b:0.5} to HSL {h:0, s:0, l:0.5}", () => {
+    const result = srgbToHsl({ b: 0.5, g: 0.5, r: 0.5 });
+
+    expect(result.h).toBeCloseTo(0, CHANNEL_PRECISION);
+    expect(result.s).toBeCloseTo(0, CHANNEL_PRECISION);
+    expect(result.l).toBeCloseTo(0.5, CHANNEL_PRECISION);
+  });
+
+  it("converts pure green sRGB to HSL {h:120, s:1, l:0.5}", () => {
+    const result = srgbToHsl({ b: 0, g: 1, r: 0 });
+
+    expect(result.h).toBeCloseTo(120, CHANNEL_PRECISION);
+    expect(result.s).toBeCloseTo(1, CHANNEL_PRECISION);
+    expect(result.l).toBeCloseTo(0.5, CHANNEL_PRECISION);
+  });
+
+  it("converts pure blue sRGB to HSL {h:240, s:1, l:0.5}", () => {
+    const result = srgbToHsl({ b: 1, g: 0, r: 0 });
+
+    expect(result.h).toBeCloseTo(240, CHANNEL_PRECISION);
+    expect(result.s).toBeCloseTo(1, CHANNEL_PRECISION);
+    expect(result.l).toBeCloseTo(0.5, CHANNEL_PRECISION);
+  });
+
+  // HslToSrgb
+  it("converts HSL {h:0, s:1, l:0.5} back to sRGB red", () => {
+    const result = hslToSrgb({ h: 0, l: 0.5, s: 1 });
+
+    expect(result.r).toBeCloseTo(1, CHANNEL_PRECISION);
+    expect(result.g).toBeCloseTo(0, CHANNEL_PRECISION);
+    expect(result.b).toBeCloseTo(0, CHANNEL_PRECISION);
+  });
+
+  it("converts achromatic HSL {h:0, s:0, l:0.5} to sRGB mid-grey", () => {
+    const result = hslToSrgb({ h: 0, l: 0.5, s: 0 });
+
+    expect(result.r).toBeCloseTo(0.5, CHANNEL_PRECISION);
+    expect(result.g).toBeCloseTo(0.5, CHANNEL_PRECISION);
+    expect(result.b).toBeCloseTo(0.5, CHANNEL_PRECISION);
+  });
+
+  it("round-trips sRGB through HSL within floating-point tolerance", () => {
+    const start = { b: 0.35, g: 0.72, r: 0.18 };
+
+    const result = hslToSrgb(srgbToHsl(start));
+
+    expect(result.r).toBeCloseTo(start.r, CHANNEL_PRECISION);
+    expect(result.g).toBeCloseTo(start.g, CHANNEL_PRECISION);
+    expect(result.b).toBeCloseTo(start.b, CHANNEL_PRECISION);
+  });
+
+  // HslFromCanonical / canonicalFromHsl
+  it("hslFromCanonical returns the HSL equivalent of the canonical sRGB", () => {
+    const canonical = canonicalFromSrgb({ b: 0, g: 0, r: 1 });
+
+    const result = hslFromCanonical(canonical);
+
+    expect(result.h).toBeCloseTo(0, CHANNEL_PRECISION);
+    expect(result.s).toBeCloseTo(1, CHANNEL_PRECISION);
+    expect(result.l).toBeCloseTo(0.5, CHANNEL_PRECISION);
+  });
+
+  it("canonicalFromHsl sets source to HSL", () => {
+    const result = canonicalFromHsl({ h: 0, l: 0.5, s: 1 });
+
+    expect(result.source).toBe("HSL");
+  });
+
+  it("canonicalFromHsl sets srgbClipped to false (HSL is always in sRGB gamut)", () => {
+    const result = canonicalFromHsl({ h: 120, l: 0.4, s: 0.8 });
+
+    expect(result.srgbClipped).toBe(false);
+  });
+
+  it("canonicalFromHsl derives sRGB consistent with hslToSrgb", () => {
+    const hsl = { h: 240, l: 0.5, s: 1 };
+
+    const canonical = canonicalFromHsl(hsl);
+    const expected = hslToSrgb(hsl);
+
+    expect(canonical.srgb.r).toBeCloseTo(expected.r, CHANNEL_PRECISION);
+    expect(canonical.srgb.g).toBeCloseTo(expected.g, CHANNEL_PRECISION);
+    expect(canonical.srgb.b).toBeCloseTo(expected.b, CHANNEL_PRECISION);
+  });
+
+  it("hslFromCanonical and canonicalFromHsl are consistent round-trip", () => {
+    const hsl = { h: 200, l: 0.6, s: 0.7 };
+
+    const result = hslFromCanonical(canonicalFromHsl(hsl));
+
+    expect(result.h).toBeCloseTo(hsl.h, CHANNEL_PRECISION);
+    expect(result.s).toBeCloseTo(hsl.s, CHANNEL_PRECISION);
+    expect(result.l).toBeCloseTo(hsl.l, CHANNEL_PRECISION);
   });
 });

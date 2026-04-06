@@ -1,9 +1,22 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ChangeEvent, PointerEvent, ReactElement } from "react";
-import { canonicalFromCmyk, canonicalFromLab, canonicalFromSrgb } from "../lib/colour-engine.js";
-import type { CanonicalColour, CmykColor, LabColor, SrgbColor } from "../lib/colour-engine.js";
+import {
+  canonicalFromCmyk,
+  canonicalFromHsl,
+  canonicalFromLab,
+  canonicalFromSrgb,
+  hslFromCanonical,
+} from "../lib/colour-engine.js";
+import type {
+  CanonicalColour,
+  CmykColor,
+  HslColor,
+  LabColor,
+  SrgbColor,
+} from "../lib/colour-engine.js";
 import {
   generateCmykPlaneRgba,
+  generateHslPlaneRgba,
   generateLabPlaneRgba,
   generateSrgbPlaneRgba,
   mapPointToRange,
@@ -55,24 +68,37 @@ interface RangeSliderProps {
   value: number;
 }
 
+interface HslPickerProps {
+  draft: HslColor;
+  onChange: (hsl: HslColor) => void;
+}
+
 interface SrgbPickerProps {
   draft: SrgbColor;
   onChange: (srgb: SrgbColor) => void;
 }
 
-type PickerMode = "CMYK" | "LAB" | "SRGB";
+type PickerMode = "CMYK" | "HSL" | "LAB" | "SRGB";
 
 const CMYK_AXIS_MAX = 1;
 const CMYK_AXIS_MIN = 0;
 const CMYK_PLANE_HEIGHT = 160;
 const CMYK_PLANE_WIDTH = 208;
+const HSL_HUE_MAX = 360;
+const HSL_HUE_MIN = 0;
+const HSL_LIGHTNESS_MAX = 1;
+const HSL_LIGHTNESS_MIN = 0;
+const HSL_PLANE_HEIGHT = 160;
+const HSL_PLANE_WIDTH = 208;
+const HSL_SATURATION_MAX = 1;
+const HSL_SATURATION_MIN = 0;
 const LAB_AXIS_MAX = 127;
 const LAB_AXIS_MIN = -128;
 const LAB_LIGHTNESS_MAX = 100;
 const LAB_LIGHTNESS_MIN = 0;
 const LAB_PLANE_HEIGHT = 160;
 const LAB_PLANE_WIDTH = 208;
-const PICKER_MODES: PickerMode[] = ["SRGB", "LAB", "CMYK"];
+const PICKER_MODES: PickerMode[] = ["SRGB", "HSL", "LAB", "CMYK"];
 const SRGB_AXIS_MAX = 1;
 const SRGB_AXIS_MIN = 0;
 const SRGB_PLANE_HEIGHT = 160;
@@ -119,16 +145,18 @@ const usePointerHandlers = (handler: (event: PointerEvent<HTMLDivElement>) => vo
 
 const useColourDraft = (value: CanonicalColour, mode: PickerMode) => {
   const [cmykDraft, setCmykDraft] = useState<CmykColor>(() => value.cmyk);
+  const [hslDraft, setHslDraft] = useState<HslColor>(() => hslFromCanonical(value));
   const [labDraft, setLabDraft] = useState<LabColor>(() => value.lab);
   const [srgbDraft, setSrgbDraft] = useState<SrgbColor>(() => value.srgb);
 
   useEffect(() => {
     setCmykDraft(value.cmyk);
+    setHslDraft(hslFromCanonical(value));
     setLabDraft(value.lab);
     setSrgbDraft(value.srgb);
   }, [mode, value]);
 
-  return { cmykDraft, labDraft, srgbDraft };
+  return { cmykDraft, hslDraft, labDraft, srgbDraft };
 };
 
 const ColourPlaneCanvas = ({
@@ -341,6 +369,68 @@ const LabPicker = ({ draft, onChange }: LabPickerProps): ReactElement => {
   );
 };
 
+const HslPicker = ({ draft, onChange }: HslPickerProps): ReactElement => {
+  const generateRgba = useCallback(
+    (width: number, height: number) => generateHslPlaneRgba({ height, lightness: draft.l, width }),
+    [draft.l],
+  );
+  const markerX = mapRangeToPoint(draft.h, HSL_HUE_MIN, HSL_HUE_MAX);
+  const markerY = 1 - mapRangeToPoint(draft.s, HSL_SATURATION_MIN, HSL_SATURATION_MAX);
+
+  const handlePlanePointer = (event: PointerEvent<HTMLDivElement>): void => {
+    const point = getRelativePointerPosition(event);
+
+    onChange({
+      h: mapPointToRange(point.x, HSL_HUE_MIN, HSL_HUE_MAX),
+      l: draft.l,
+      s: mapPointToRange(1 - point.y, HSL_SATURATION_MIN, HSL_SATURATION_MAX),
+    });
+  };
+
+  const handleLightnessChange = (event: ChangeEvent<HTMLInputElement>): void => {
+    onChange({
+      h: draft.h,
+      l: clamp(Number.parseFloat(event.target.value), HSL_LIGHTNESS_MIN, HSL_LIGHTNESS_MAX),
+      s: draft.s,
+    });
+  };
+
+  const { handlePointerCancel, handlePointerDown, handlePointerMove, handlePointerUp } =
+    usePointerHandlers(handlePlanePointer);
+
+  return (
+    <div className="space-picker-panel">
+      <div
+        aria-label="HSL graph"
+        className="space-picker-plane space-picker-plane--hsl"
+        onPointerCancel={handlePointerCancel}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        role="application"
+      >
+        <ColourPlaneCanvas
+          generateRgba={generateRgba}
+          height={HSL_PLANE_HEIGHT}
+          width={HSL_PLANE_WIDTH}
+        />
+        <PickerMarker x={markerX} y={markerY} />
+        <PickerAxis direction="x" label="H" />
+        <PickerAxis direction="y" label="S" />
+      </div>
+      <RangeSlider
+        id="hsl-lightness"
+        label="L (lightness)"
+        max={HSL_LIGHTNESS_MAX}
+        min={HSL_LIGHTNESS_MIN}
+        onChange={handleLightnessChange}
+        step={0.01}
+        value={draft.l}
+      />
+    </div>
+  );
+};
+
 const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
   const generateRgba = useCallback(
     (width: number, height: number) => generateSrgbPlaneRgba({ blue: draft.b, height, width }),
@@ -405,7 +495,7 @@ const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
 
 const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactElement => {
   const [mode, setMode] = useState<PickerMode>("SRGB");
-  const { cmykDraft, labDraft, srgbDraft } = useColourDraft(value, mode);
+  const { cmykDraft, hslDraft, labDraft, srgbDraft } = useColourDraft(value, mode);
 
   return (
     <section className="colour-space-picker">
@@ -429,6 +519,9 @@ const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactEl
       </div>
       {mode === "SRGB" ? (
         <SrgbPicker draft={srgbDraft} onChange={(srgb) => onChange(canonicalFromSrgb(srgb))} />
+      ) : null}
+      {mode === "HSL" ? (
+        <HslPicker draft={hslDraft} onChange={(hsl) => onChange(canonicalFromHsl(hsl))} />
       ) : null}
       {mode === "LAB" ? (
         <LabPicker draft={labDraft} onChange={(lab) => onChange(canonicalFromLab(lab))} />

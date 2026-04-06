@@ -1,3 +1,14 @@
+## [1.15.0] - 2026-04-06
+
+### Feature — HSL colour engine and picker
+
+- Added `HslColor` interface and `srgbToHsl` / `hslToSrgb` conversion functions to `colour-engine.ts`; the pair round-trips all sRGB-gamut colours within floating-point tolerance
+- Added `hslFromCanonical` and `canonicalFromHsl` following the existing `srgbFromCanonical` / `canonicalFromSrgb` pattern; `canonicalFromHsl` sets `source: "HSL"` and `srgbClipped: false` (HSL shares the sRGB gamut)
+- Extended `CanonicalColour.source` union to include `"HSL"`
+- Added `generateHslPlaneRgba` to `colour-picker-utils.ts`; maps x → hue (0–360°) and y → saturation (0–1) at a fixed lightness
+- Added `HslPicker` sub-component to `colour-space-picker.tsx`; renders an H×S 2D plane plus an L slider; pointer capture and drag-outside-bounds behaviour matches the other pickers
+- Added `"HSL"` to `PICKER_MODES` in `ColourSpacePicker`; existing SRGB, LAB, and CMYK modes are unaffected
+
 ## [1.14.3] - 2026-04-04
 
 ### Refactor — Simplify colour draft hook and callbacks
