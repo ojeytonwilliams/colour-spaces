@@ -436,16 +436,16 @@ const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
     (width: number, height: number) => generateSrgbPlaneRgba({ blue: draft.b, height, width }),
     [draft.b],
   );
-  const markerX = mapRangeToPoint(draft.g, SRGB_AXIS_MIN, SRGB_AXIS_MAX);
-  const markerY = 1 - mapRangeToPoint(draft.r, SRGB_AXIS_MIN, SRGB_AXIS_MAX);
+  const markerX = mapRangeToPoint(draft.r, SRGB_AXIS_MIN, SRGB_AXIS_MAX);
+  const markerY = 1 - mapRangeToPoint(draft.g, SRGB_AXIS_MIN, SRGB_AXIS_MAX);
 
   const handlePlanePointer = (event: PointerEvent<HTMLDivElement>): void => {
     const point = getRelativePointerPosition(event);
 
     onChange({
       b: draft.b,
-      g: mapPointToRange(point.x, SRGB_AXIS_MIN, SRGB_AXIS_MAX),
-      r: mapPointToRange(1 - point.y, SRGB_AXIS_MIN, SRGB_AXIS_MAX),
+      g: mapPointToRange(1 - point.y, SRGB_AXIS_MIN, SRGB_AXIS_MAX),
+      r: mapPointToRange(point.x, SRGB_AXIS_MIN, SRGB_AXIS_MAX),
     });
   };
 
@@ -477,8 +477,8 @@ const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
           width={SRGB_PLANE_WIDTH}
         />
         <PickerMarker x={markerX} y={markerY} />
-        <PickerAxis direction="x" label="G" />
-        <PickerAxis direction="y" label="R" />
+        <PickerAxis direction="x" label="R" />
+        <PickerAxis direction="y" label="G" />
       </div>
       <RangeSlider
         id="srgb-blue"

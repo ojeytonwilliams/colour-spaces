@@ -92,4 +92,26 @@ describe("colour-picker-utils", () => {
 
     expect(lowBlue[2]).not.toBe(highBlue[2]);
   });
+
+  it("increases R from left to right across the sRGB plane", () => {
+    // 2×2 plane, blue=0: top-left pixel (row=0, col=0) has R=0; bottom-right (row=1, col=1) has R=max.
+    const result = generateSrgbPlaneRgba({ blue: 0, height: 2, width: 2 });
+    const [topLeftR] = result;
+    const bottomRightIndex = (1 * 2 + 1) * 4;
+    const bottomRightR = result[bottomRightIndex];
+
+    expect(topLeftR).toBe(0);
+    expect(bottomRightR).toBe(255);
+  });
+
+  it("increases G from bottom to top across the sRGB plane", () => {
+    // 2×2 plane, blue=0: top-left pixel (row=0, col=0) has G=max; bottom-right (row=1, col=1) has G=0.
+    const result = generateSrgbPlaneRgba({ blue: 0, height: 2, width: 2 });
+    const [, topLeftG] = result;
+    const bottomRightIndex = (1 * 2 + 1) * 4;
+    const bottomRightG = result[bottomRightIndex + 1];
+
+    expect(topLeftG).toBe(255);
+    expect(bottomRightG).toBe(0);
+  });
 });

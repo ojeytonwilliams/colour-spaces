@@ -1,3 +1,11 @@
+## [1.21.0] - 2026-04-08
+
+### Fix — sRGB 2D picker / 3D cube axis alignment
+
+- Corrected `generateSrgbPlaneRgba` so that R increases left-to-right (columns) and G increases bottom-to-top (rows), matching the 3D cube's R=world-X, G=world-Y orientation
+- Updated `SrgbPicker` marker placement and pointer handler to use `r` on the x-axis and `g` on the y-axis; axis labels corrected to show R (horizontal) and G (vertical)
+- When B=0, the top-left corner of the 2D picker now maps 1-to-1 to the top-left of the B=0 cube face with no horizontal or vertical reflection
+
 ## [1.20.0] - 2026-04-06
 
 ### Feature — UX consistency: accessible toggles, externally controlled picker mode, readout placement

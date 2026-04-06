@@ -134,10 +134,10 @@ const generateSrgbPlaneRgba = ({ blue, height, width }: SrgbPlaneOptions): Uint8
   const data = new Uint8ClampedArray(width * height * RGBA_CHANNEL_COUNT);
 
   for (let rowIndex = 0; rowIndex < height; rowIndex += 1) {
-    const red = mapPointToRange(1 - rowIndex / Math.max(1, height - 1), CHANNEL_MIN, CHANNEL_MAX);
+    const green = mapPointToRange(1 - rowIndex / Math.max(1, height - 1), CHANNEL_MIN, CHANNEL_MAX);
 
     for (let columnIndex = 0; columnIndex < width; columnIndex += 1) {
-      const green = mapPointToRange(columnIndex / Math.max(1, width - 1), CHANNEL_MIN, CHANNEL_MAX);
+      const red = mapPointToRange(columnIndex / Math.max(1, width - 1), CHANNEL_MIN, CHANNEL_MAX);
       const pixelIndex = (rowIndex * width + columnIndex) * RGBA_CHANNEL_COUNT;
 
       data[pixelIndex] = Math.round(red * HEX_MAX_CHANNEL);

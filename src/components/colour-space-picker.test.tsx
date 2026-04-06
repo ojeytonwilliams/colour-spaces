@@ -124,6 +124,32 @@ describe(ColourSpacePicker, () => {
     expect(onChange).toHaveBeenCalledOnce();
   });
 
+  it("maps the top-left of the sRGB plane to R=0 G=1 (aligns with B=0 cube face)", () => {
+    const onChange = makeMock();
+    renderPicker("SRGB", onChange);
+
+    const plane = screen.getByRole("application", { name: "sRGB graph" });
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
+
+    fireEvent.pointerDown(plane, { clientX: 0, clientY: 0 });
+
+    expect(onChange.mock.lastCall![0].srgb.r).toBeCloseTo(0);
+    expect(onChange.mock.lastCall![0].srgb.g).toBeCloseTo(1);
+  });
+
+  it("maps the bottom-right of the sRGB plane to R=1 G=0 (aligns with B=0 cube face)", () => {
+    const onChange = makeMock();
+    renderPicker("SRGB", onChange);
+
+    const plane = screen.getByRole("application", { name: "sRGB graph" });
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
+
+    fireEvent.pointerDown(plane, { clientX: 100, clientY: 100 });
+
+    expect(onChange.mock.lastCall![0].srgb.r).toBeCloseTo(1);
+    expect(onChange.mock.lastCall![0].srgb.g).toBeCloseTo(0);
+  });
+
   it("calls onChange when the HSL plane receives a pointer down event", () => {
     const onChange = makeMock();
     renderPicker("HSL", onChange);

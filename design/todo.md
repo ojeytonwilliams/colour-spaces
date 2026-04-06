@@ -221,6 +221,10 @@ This TODO replaces the original build-plan checklist. It captures only the work 
   - Feature: Readout and InfoPanel trigger placement
   - Acceptance: The colour-coordinates readout is rendered between the explainer description and the two column panels (i.e. inside `ColourControls` or `index.astro`, below the description and above `LeftSpacePanel` / `RightSpacePanel`); the "Colour theory" button appears inline or immediately adjacent to the description paragraph rather than in a separate block; `ColourControls` is updated accordingly; layout remains usable at 1280px+ viewport
 
+- [x] CODE: Align the sRGB 2D picker plane with the B=0 face of the 3D cube and eliminate the reflection
+  - Feature: 2D/3D sRGB picker alignment
+  - Acceptance: When B=0, every colour at picker coordinate (x, y) appears at the visually identical screen position on the B=0 face of the 3D cube in the default camera view — i.e. the top-left corner of the picker matches the top-left corner of the B=0 face, and the bottom-right corner matches the bottom-right corner, with no horizontal or vertical reflection; the axis labels on the picker (R and G) correctly identify the channel that varies along each screen dimension; the selected-colour marker in the 3D cube and the marker in the 2D picker align when both represent the same colour at B=0
+
 ---
 
 ## Phase 18 — Validation and Release Readiness
