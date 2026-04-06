@@ -1,10 +1,26 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { canonicalFromHsl, canonicalFromSrgb, hslFromCanonical } from "../lib/colour-engine.js";
+import { canonicalStore } from "../lib/colour-store.js";
 import { LeftSpacePanel } from "./left-space-panel.js";
 
 // oxlint-disable-next-line jest/no-untyped-mock-factory, vitest/prefer-import-in-mock
 vi.mock("./gamut-views.js", () => ({
-  GamutView: ({ mode }: { mode: string }) => <div data-testid={`gamut-view-${mode}`} />,
+  GamutView: ({
+    mode,
+    showSlice,
+    sliceValue,
+  }: {
+    mode: string;
+    showSlice?: boolean;
+    sliceValue?: number;
+  }) => (
+    <div
+      data-show-slice={String(showSlice ?? false)}
+      data-slice-value={sliceValue === undefined ? "" : String(sliceValue)}
+      data-testid={`gamut-view-${mode}`}
+    />
+  ),
 }));
 
 describe(LeftSpacePanel, () => {
@@ -66,5 +82,63 @@ describe(LeftSpacePanel, () => {
 
     // The picker plane responded (no throw)
     expect(plane).toBeInTheDocument();
+  });
+
+  it("renders a slice toggle", () => {
+    render(<LeftSpacePanel />);
+
+    expect(screen.getByRole("button", { name: /embed slice/i })).toBeInTheDocument();
+  });
+
+  it("slice is hidden by default", () => {
+    render(<LeftSpacePanel />);
+
+    // The toggle must exist before we can assert its default state
+    expect(screen.getByRole("button", { name: /embed slice/i })).toBeInTheDocument();
+    expect(screen.getByTestId("gamut-view-SRGB")).toHaveAttribute("data-show-slice", "false");
+  });
+
+  it("clicking slice toggle shows the slice", async () => {
+    const user = userEvent.setup();
+    render(<LeftSpacePanel />);
+
+    await user.click(screen.getByRole("button", { name: /embed slice/i }));
+
+    expect(screen.getByTestId("gamut-view-SRGB")).toHaveAttribute("data-show-slice", "true");
+  });
+
+  it("slice toggle state is preserved when switching modes", async () => {
+    const user = userEvent.setup();
+    render(<LeftSpacePanel />);
+
+    await user.click(screen.getByRole("button", { name: /embed slice/i }));
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
+
+    expect(screen.getByTestId("gamut-view-HSL")).toHaveAttribute("data-show-slice", "true");
+  });
+
+  it("gamut view receives slice value matching the b channel in rgb mode", () => {
+    canonicalStore.set(canonicalFromSrgb({ b: 0.7, g: 0.4, r: 0.2 }));
+    render(<LeftSpacePanel />);
+
+    const sliceValue = parseFloat(
+      String(screen.getByTestId("gamut-view-SRGB").getAttribute("data-slice-value")),
+    );
+
+    expect(sliceValue).toBeCloseTo(0.7, 3);
+  });
+
+  it("gamut view receives slice value matching the hsl l channel in hsl mode", async () => {
+    const user = userEvent.setup();
+    const canonical = canonicalFromHsl({ h: 120, l: 0.4, s: 0.8 });
+    canonicalStore.set(canonical);
+    render(<LeftSpacePanel />);
+
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
+
+    const sliceValue = parseFloat(
+      String(screen.getByTestId("gamut-view-HSL").getAttribute("data-slice-value")),
+    );
+    expect(sliceValue).toBeCloseTo(hslFromCanonical(canonical).l, 3);
   });
 });

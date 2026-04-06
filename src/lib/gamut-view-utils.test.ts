@@ -1,8 +1,10 @@
 import {
   getCameraKeyAction,
+  getHslAxisDefinitions,
   getKeyboardBindingRows,
   getLabAxisDefinitions,
   getMarkerPosition,
+  getRgbAxisDefinitions,
   partitionByGamut,
   toHslScenePosition,
   toLabScenePosition,
@@ -247,5 +249,80 @@ describe(partitionByGamut, () => {
 
     expect(result.inSrgb).toHaveLength(0);
     expect(result.outSrgb).toHaveLength(0);
+  });
+});
+
+describe(getRgbAxisDefinitions, () => {
+  it("returns three axis definitions", () => {
+    expect(getRgbAxisDefinitions()).toHaveLength(3);
+  });
+
+  it("all axes originate from the black corner", () => {
+    const axes = getRgbAxisDefinitions();
+
+    for (const axis of axes) {
+      expect(axis.from[0]).toBeCloseTo(-0.5, 3);
+      expect(axis.from[1]).toBeCloseTo(-0.5, 3);
+      expect(axis.from[2]).toBeCloseTo(-0.5, 3);
+    }
+  });
+
+  it("r axis ends at the positive-x corner", () => {
+    const rAxis = getRgbAxisDefinitions().find((a) => a.label === "R")!;
+
+    expect(rAxis.to[0]).toBeCloseTo(0.5, 3);
+    expect(rAxis.to[1]).toBeCloseTo(-0.5, 3);
+    expect(rAxis.to[2]).toBeCloseTo(-0.5, 3);
+  });
+
+  it("g axis ends at the positive-y corner", () => {
+    const gAxis = getRgbAxisDefinitions().find((a) => a.label === "G")!;
+
+    expect(gAxis.to[0]).toBeCloseTo(-0.5, 3);
+    expect(gAxis.to[1]).toBeCloseTo(0.5, 3);
+    expect(gAxis.to[2]).toBeCloseTo(-0.5, 3);
+  });
+
+  it("b axis ends at the positive-z corner", () => {
+    const bAxis = getRgbAxisDefinitions().find((a) => a.label === "B")!;
+
+    expect(bAxis.to[0]).toBeCloseTo(-0.5, 3);
+    expect(bAxis.to[1]).toBeCloseTo(-0.5, 3);
+    expect(bAxis.to[2]).toBeCloseTo(0.5, 3);
+  });
+});
+
+describe(getHslAxisDefinitions, () => {
+  it("returns two axis definitions", () => {
+    expect(getHslAxisDefinitions()).toHaveLength(2);
+  });
+
+  it("includes an axis labeled L", () => {
+    const labels = getHslAxisDefinitions().map((a) => a.label);
+
+    expect(labels).toContain("L");
+  });
+
+  it("includes an axis labeled S", () => {
+    const labels = getHslAxisDefinitions().map((a) => a.label);
+
+    expect(labels).toContain("S");
+  });
+
+  it("l axis spans from bottom to top vertically", () => {
+    const lAxis = getHslAxisDefinitions().find((a) => a.label === "L")!;
+
+    expect(lAxis.from[1]).toBeCloseTo(-0.5, 3);
+    expect(lAxis.to[1]).toBeCloseTo(0.5, 3);
+  });
+
+  it("s axis extends radially outward from the origin", () => {
+    const sAxis = getHslAxisDefinitions().find((a) => a.label === "S")!;
+
+    const fromMagnitude = Math.hypot(sAxis.from[0], sAxis.from[2]);
+    const toMagnitude = Math.hypot(sAxis.to[0], sAxis.to[2]);
+
+    expect(fromMagnitude).toBeCloseTo(0, 3);
+    expect(toMagnitude).toBeGreaterThan(0);
   });
 });

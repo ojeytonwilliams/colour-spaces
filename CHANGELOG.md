@@ -1,3 +1,12 @@
+## [1.22.0] - 2026-04-06
+
+### Feature — Left-column axis overlays and picker-slice embedding
+
+- Added `SceneAxisDefinition` interface and `getRgbAxisDefinitions` / `getHslAxisDefinitions` utility functions to `gamut-view-utils.ts`; RGB axes run from the black corner to each primary colour corner; HSL axes show the L (vertical) and S (radial) directions
+- Updated `createSrgbMeshGroup` and `createHslCylinderGroup` in `gamut-views.tsx` to include persistent axis-line overlays via a shared `createSceneAxisGroup` helper; overlays appear only in the mode that owns them
+- Added `showSlice?` / `sliceValue?` props to `GamutView`; when slice is enabled, RGB mode renders a B-constant RG plane (`PlaneGeometry` with per-vertex colour) and HSL mode renders an L-constant HS disk (fan mesh in the XZ plane); slice geometry is managed via an `updateSlice` closure stored in `RuntimeState`, initialised from refs on scene setup and updated via a dedicated `useEffect`
+- Added "Embed slice" toggle to `LeftSpacePanel`; toggle state is preserved across RGB↔HSL switches; slice value tracks `canonical.srgb.b` in RGB mode and `hslFromCanonical(canonical).l` in HSL mode
+
 ## [1.21.1] - 2026-04-06
 
 ### Fix — Gamut view shell rendering behavior

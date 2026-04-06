@@ -1,11 +1,12 @@
 import { useState } from "react";
 import type { ReactElement } from "react";
 import { useStore } from "@nanostores/react";
+import { hslFromCanonical } from "../lib/colour-engine.js";
+import { canonicalStore } from "../lib/colour-store.js";
+import type { GamutViewMode } from "../lib/gamut-view-utils.js";
 import { ColourSpacePicker } from "./colour-space-picker.js";
 import type { PickerMode } from "./colour-space-picker.js";
 import { GamutView } from "./gamut-views.js";
-import { canonicalStore } from "../lib/colour-store.js";
-import type { GamutViewMode } from "../lib/gamut-view-utils.js";
 
 type LeftPanelMode = "HSL" | "RGB";
 
@@ -38,7 +39,9 @@ const LEFT_PANEL_MODES: LeftPanelMode[] = ["RGB", "HSL"];
 const LeftSpacePanel = (): ReactElement => {
   const canonical = useStore(canonicalStore);
   const [mode, setMode] = useState<LeftPanelMode>("RGB");
+  const [showSlice, setShowSlice] = useState(false);
   const { description, pickerMode, title, viewMode } = LEFT_MODE_DEFINITIONS[mode];
+  const sliceValue = mode === "RGB" ? canonical.srgb.b : hslFromCanonical(canonical).l;
 
   return (
     <div className="left-space-panel">
@@ -58,6 +61,14 @@ const LeftSpacePanel = (): ReactElement => {
           </button>
         ))}
       </div>
+      <button
+        onClick={() => {
+          setShowSlice((prev) => !prev);
+        }}
+        type="button"
+      >
+        Embed slice
+      </button>
       <ColourSpacePicker
         mode={pickerMode}
         onChange={(c) => {
@@ -65,7 +76,14 @@ const LeftSpacePanel = (): ReactElement => {
         }}
         value={canonical}
       />
-      <GamutView canonical={canonical} description={description} mode={viewMode} title={title} />
+      <GamutView
+        canonical={canonical}
+        description={description}
+        mode={viewMode}
+        showSlice={showSlice}
+        sliceValue={sliceValue}
+        title={title}
+      />
     </div>
   );
 };

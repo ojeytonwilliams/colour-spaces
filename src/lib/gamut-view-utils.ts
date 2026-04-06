@@ -8,6 +8,13 @@ interface LabAxisDefinition {
   to: LabColor;
 }
 
+interface SceneAxisDefinition {
+  color: string;
+  from: [number, number, number];
+  label: string;
+  to: [number, number, number];
+}
+
 type CameraKeyAction =
   | "RESET"
   | "ROTATE_DOWN"
@@ -128,6 +135,23 @@ const LAB_AXIS_DEFINITIONS: LabAxisDefinition[] = [
 
 const getLabAxisDefinitions = (): LabAxisDefinition[] => LAB_AXIS_DEFINITIONS;
 
+const SRGB_BLACK_CORNER: [number, number, number] = [-0.5, -0.5, -0.5];
+
+const RGB_AXIS_DEFINITIONS: SceneAxisDefinition[] = [
+  { color: "#f87171", from: SRGB_BLACK_CORNER, label: "R", to: [0.5, -0.5, -0.5] },
+  { color: "#4ade80", from: SRGB_BLACK_CORNER, label: "G", to: [-0.5, 0.5, -0.5] },
+  { color: "#60a5fa", from: SRGB_BLACK_CORNER, label: "B", to: [-0.5, -0.5, 0.5] },
+];
+
+const HSL_AXIS_DEFINITIONS: SceneAxisDefinition[] = [
+  { color: "#4ade80", from: [0, -0.5, 0], label: "L", to: [0, 0.5, 0] },
+  { color: "#f87171", from: [0, 0, 0], label: "S", to: [0.5, 0, 0] },
+];
+
+const getRgbAxisDefinitions = (): SceneAxisDefinition[] => RGB_AXIS_DEFINITIONS;
+
+const getHslAxisDefinitions = (): SceneAxisDefinition[] => HSL_AXIS_DEFINITIONS;
+
 const toLabScenePosition = (lab: LabColor): [number, number, number] => [
   lab.a / LAB_AXIS_SCALE,
   lab.l / LAB_LIGHTNESS_SCALE - LAB_LIGHTNESS_OFFSET,
@@ -136,9 +160,11 @@ const toLabScenePosition = (lab: LabColor): [number, number, number] => [
 
 export {
   getCameraKeyAction,
+  getHslAxisDefinitions,
   getKeyboardBindingRows,
   getLabAxisDefinitions,
   getMarkerPosition,
+  getRgbAxisDefinitions,
   partitionByGamut,
   toHslScenePosition,
   toLabScenePosition,
@@ -149,4 +175,5 @@ export type {
   KeyboardBindingRow,
   LabAxisDefinition,
   LabGamutPartition,
+  SceneAxisDefinition,
 };

@@ -14,10 +14,11 @@ import {
   Line,
   LineBasicMaterial,
   LineSegments,
-  MeshBasicMaterial,
   Mesh,
+  MeshBasicMaterial,
   MeshPhongMaterial,
   PerspectiveCamera,
+  PlaneGeometry,
   Scene,
   SphereGeometry,
   Vector3,
@@ -35,9 +36,11 @@ import {
 import type { CanonicalColour, GamutSpace } from "../lib/colour-engine.js";
 import {
   getCameraKeyAction,
+  getHslAxisDefinitions,
   getKeyboardBindingRows,
   getLabAxisDefinitions,
   getMarkerPosition,
+  getRgbAxisDefinitions,
   partitionByGamut,
   toLabScenePosition,
 } from "../lib/gamut-view-utils.js";
@@ -49,12 +52,15 @@ interface RuntimeState {
   initialCameraPosition: Vector3;
   initialTarget: Vector3;
   marker: Mesh;
+  updateSlice: (show: boolean, value: number | undefined) => void;
 }
 
 interface GamutViewProps {
   canonical: CanonicalColour;
   description: string;
   mode: GamutViewMode;
+  showSlice?: boolean;
+  sliceValue?: number;
   title: string;
 }
 
@@ -129,6 +135,7 @@ const createSrgbMeshGroup = (): Group => {
 
   group.add(mesh);
   group.add(edges);
+  group.add(createSceneAxisGroup(getRgbAxisDefinitions()));
 
   return group;
 };
@@ -163,6 +170,83 @@ const createLabAxisGroup = (): Group => {
   }
 
   return group;
+};
+
+const createSceneAxisGroup = (definitions: ReturnType<typeof getRgbAxisDefinitions>): Group => {
+  const group = new Group();
+
+  for (const axis of definitions) {
+    const geometry = new BufferGeometry();
+
+    geometry.setAttribute("position", new Float32BufferAttribute([...axis.from, ...axis.to], 3));
+    group.add(
+      new Line(
+        geometry,
+        new LineBasicMaterial({
+          color: new Color(axis.color),
+          depthTest: false,
+          opacity: LAB_AXIS_OPACITY,
+          transparent: true,
+        }),
+      ),
+    );
+  }
+
+  return group;
+};
+
+const createSrgbSliceMesh = (b: number): Mesh => {
+  const geometry = new PlaneGeometry(1, 1);
+  const positionAttr = geometry.getAttribute("position");
+  const colors: number[] = [];
+
+  for (let i = 0; i < positionAttr.count; i += 1) {
+    colors.push(positionAttr.getX(i) + 0.5, positionAttr.getY(i) + 0.5, b);
+  }
+
+  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+
+  const mesh = new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }));
+
+  mesh.position.set(0, 0, b - 0.5);
+
+  return mesh;
+};
+
+const createHslDiskMesh = (l: number): Mesh => {
+  const yPos = l - HSL_HEIGHT_OFFSET;
+  const positions: number[] = [0, yPos, 0];
+  const center = hslToSrgb({ h: 0, l, s: 0 });
+  const colors: number[] = [center.r, center.g, center.b];
+
+  for (let hi = 0; hi < HSL_CYLINDER_H_SEGMENTS; hi += 1) {
+    const h = (hi / HSL_CYLINDER_H_SEGMENTS) * 360;
+    const radians = h * HSL_DEGREES_TO_RADIANS;
+
+    positions.push(
+      HSL_CYLINDER_RADIUS * Math.cos(radians),
+      yPos,
+      HSL_CYLINDER_RADIUS * Math.sin(radians),
+    );
+
+    const srgb = hslToSrgb({ h, l, s: 1 });
+
+    colors.push(srgb.r, srgb.g, srgb.b);
+  }
+
+  const indices: number[] = [];
+
+  for (let hi = 0; hi < HSL_CYLINDER_H_SEGMENTS; hi += 1) {
+    indices.push(0, hi + 1, ((hi + 1) % HSL_CYLINDER_H_SEGMENTS) + 1);
+  }
+
+  const geometry = new BufferGeometry();
+
+  geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
+  geometry.setIndex(indices);
+
+  return new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }));
 };
 
 const createLabGroup = (): Group => {
@@ -330,6 +414,7 @@ const createHslCylinderGroup = (): Group => {
       }),
     ),
   );
+  group.add(createSceneAxisGroup(getHslAxisDefinitions()));
 
   return group;
 };
@@ -407,10 +492,22 @@ const handleCameraKeyAction = (runtime: RuntimeState, action: string): void => {
   runtime.controls.update();
 };
 
-const GamutView = ({ canonical, description, mode, title }: GamutViewProps): ReactElement => {
+const GamutView = ({
+  canonical,
+  description,
+  mode,
+  showSlice,
+  sliceValue,
+  title,
+}: GamutViewProps): ReactElement => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const runtimeRef = useRef<RuntimeState | null>(null);
   const keyboardRows = useMemo(() => getKeyboardBindingRows(), []);
+  const showSliceRef = useRef(showSlice ?? false);
+  const sliceValueRef = useRef(sliceValue);
+
+  showSliceRef.current = showSlice ?? false;
+  sliceValueRef.current = sliceValue;
 
   const selectedOutOfGamut = isOutOfGamut(canonical.lab, getGamutSpace(mode));
 
@@ -454,10 +551,35 @@ const GamutView = ({ canonical, description, mode, title }: GamutViewProps): Rea
       new MeshPhongMaterial({ color: new Color("#ffffff"), emissive: new Color("#aaaaaa") }),
     );
 
+    let sliceObject: Mesh | null = null;
+
+    const updateSlice = (show: boolean, value: number | undefined): void => {
+      if (sliceObject !== null) {
+        scene.remove(sliceObject);
+        sliceObject.geometry.dispose();
+        (sliceObject.material as Material).dispose();
+        sliceObject = null;
+      }
+
+      if (!show || value === undefined) {
+        return;
+      }
+
+      if (mode === "SRGB") {
+        sliceObject = createSrgbSliceMesh(value);
+        scene.add(sliceObject);
+      } else if (mode === "HSL") {
+        sliceObject = createHslDiskMesh(value);
+        scene.add(sliceObject);
+      }
+    };
+
     scene.add(fillLight);
     scene.add(keyLight);
     scene.add(createGamutObject(mode));
     scene.add(marker);
+
+    updateSlice(showSliceRef.current, sliceValueRef.current);
 
     runtimeRef.current = {
       camera,
@@ -465,6 +587,7 @@ const GamutView = ({ canonical, description, mode, title }: GamutViewProps): Rea
       initialCameraPosition: camera.position.clone(),
       initialTarget: controls.target.clone(),
       marker,
+      updateSlice,
     };
 
     let animationFrameId = 0;
@@ -526,6 +649,10 @@ const GamutView = ({ canonical, description, mode, title }: GamutViewProps): Rea
 
     runtime.marker.position.set(x, y, z);
   }, [canonical, mode]);
+
+  useEffect(() => {
+    runtimeRef.current?.updateSlice(showSlice ?? false, sliceValue);
+  }, [showSlice, sliceValue]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
     const runtime = runtimeRef.current;
