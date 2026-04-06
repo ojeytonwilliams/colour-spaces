@@ -1,16 +1,20 @@
 import { useEffect, useMemo, useRef } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, ReactElement } from "react";
 import {
+  BackSide,
+  BoxGeometry,
   BufferGeometry,
   Color,
   DirectionalLight,
   DoubleSide,
   EdgesGeometry,
   Float32BufferAttribute,
+  FrontSide,
   Group,
   Line,
   LineBasicMaterial,
   LineSegments,
+  MeshBasicMaterial,
   Mesh,
   MeshPhongMaterial,
   PerspectiveCamera,
@@ -55,7 +59,6 @@ interface GamutViewProps {
 }
 
 const CONVEX_MIN_POINTS = 4;
-const HSL_CYLINDER_FILL_OPACITY = 0.8;
 const HSL_CYLINDER_H_SEGMENTS = 36;
 const HSL_CYLINDER_L_SEGMENTS = 16;
 const HSL_CYLINDER_RADIUS = 0.5;
@@ -82,23 +85,8 @@ const MARKER_RADIUS = 0.04;
 const MARKER_SEGMENTS = 16;
 const SCENE_BACKGROUND = "#0b1020";
 const SRGB_BOUNDARY_SAMPLES = 6;
+const SRGB_CUBE_SIZE = 1;
 const SRGB_EDGE_COLOR = "#e5e7eb";
-
-const BASE_CUBE_VERTICES: [number, number, number][] = [
-  [-0.5, -0.5, -0.5],
-  [0.5, -0.5, -0.5],
-  [0.5, 0.5, -0.5],
-  [-0.5, 0.5, -0.5],
-  [-0.5, -0.5, 0.5],
-  [0.5, -0.5, 0.5],
-  [0.5, 0.5, 0.5],
-  [-0.5, 0.5, 0.5],
-];
-
-const CUBE_INDICES = [
-  0, 1, 2, 0, 2, 3, 4, 6, 5, 4, 7, 6, 0, 4, 5, 0, 5, 1, 3, 2, 6, 3, 6, 7, 1, 5, 6, 1, 6, 2, 0, 3, 7,
-  0, 7, 4,
-];
 
 const tupleToVector3 = (position: [number, number, number]): Vector3 =>
   new Vector3(position[0], position[1], position[2]);
@@ -119,24 +107,21 @@ const getGamutSpace = (mode: GamutViewMode): GamutSpace => {
 
 const createSrgbMeshGroup = (): Group => {
   const group = new Group();
-  const geometry = new BufferGeometry();
+  const geometry = new BoxGeometry(SRGB_CUBE_SIZE, SRGB_CUBE_SIZE, SRGB_CUBE_SIZE);
+  const positionAttribute = geometry.getAttribute("position");
   const colors: number[] = [];
-  const positions: number[] = [];
 
-  for (const [x, y, z] of BASE_CUBE_VERTICES) {
-    positions.push(x, y, z);
+  for (let vertexIndex = 0; vertexIndex < positionAttribute.count; vertexIndex += 1) {
+    const x = positionAttribute.getX(vertexIndex);
+    const y = positionAttribute.getY(vertexIndex);
+    const z = positionAttribute.getZ(vertexIndex);
+
     colors.push(x + 0.5, y + 0.5, z + 0.5);
   }
 
   geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
-  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
-  geometry.setIndex(CUBE_INDICES);
-  geometry.computeVertexNormals();
 
-  const mesh = new Mesh(
-    geometry,
-    new MeshPhongMaterial({ opacity: 0.8, transparent: true, vertexColors: true }),
-  );
+  const mesh = new Mesh(geometry, new MeshBasicMaterial({ side: BackSide, vertexColors: true }));
   const edges = new LineSegments(
     new EdgesGeometry(geometry),
     new LineBasicMaterial({ color: new Color(SRGB_EDGE_COLOR) }),
@@ -339,10 +324,8 @@ const createHslCylinderGroup = (): Group => {
   group.add(
     new Mesh(
       geometry,
-      new MeshPhongMaterial({
-        opacity: HSL_CYLINDER_FILL_OPACITY,
-        side: DoubleSide,
-        transparent: true,
+      new MeshBasicMaterial({
+        side: FrontSide,
         vertexColors: true,
       }),
     ),

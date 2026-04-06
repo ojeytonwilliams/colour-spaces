@@ -1,6 +1,7 @@
 import {
   clampChannel,
   generateCmykPlaneRgba,
+  generateHslPlaneRgba,
   generateLabPlaneRgba,
   generateSrgbPlaneRgba,
 } from "./colour-picker-utils.js";
@@ -113,5 +114,34 @@ describe("colour-picker-utils", () => {
 
     expect(topLeftG).toBe(255);
     expect(bottomRightG).toBe(0);
+  });
+
+  it("keeps R and G at 255 on the top-left of the HSL plane (H=0, S=1, L=0.5)", () => {
+    const result = generateHslPlaneRgba({ height: 2, lightness: 0.5, width: 2 });
+    const [topLeftR, topLeftG, topLeftB] = result;
+
+    expect(topLeftR).toBe(255);
+    expect(topLeftG).toBe(0);
+    expect(topLeftB).toBe(0);
+  });
+
+  it("maps hue from left to right across the HSL plane top row", () => {
+    const result = generateHslPlaneRgba({ height: 2, lightness: 0.5, width: 2 });
+    const bottomRightIndex = (1 * 2 + 1) * 4;
+    const topLeftRgb = result.slice(0, 3);
+    const bottomRightRgb = result.slice(bottomRightIndex, bottomRightIndex + 3);
+
+    expect(topLeftRgb).toStrictEqual(Uint8ClampedArray.from([255, 0, 0]));
+    expect(bottomRightRgb).toStrictEqual(Uint8ClampedArray.from([128, 128, 128]));
+  });
+
+  it("decreases saturation from top to bottom across the HSL plane", () => {
+    const result = generateHslPlaneRgba({ height: 2, lightness: 0.5, width: 2 });
+    const bottomLeftIndex = (1 * 2 + 0) * 4;
+    const topLeftRgb = result.slice(0, 3);
+    const bottomLeftRgb = result.slice(bottomLeftIndex, bottomLeftIndex + 3);
+
+    expect(topLeftRgb).toStrictEqual(Uint8ClampedArray.from([255, 0, 0]));
+    expect(bottomLeftRgb).toStrictEqual(Uint8ClampedArray.from([128, 128, 128]));
   });
 });

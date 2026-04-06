@@ -1,3 +1,11 @@
+## [1.21.1] - 2026-04-06
+
+### Fix — Gamut view shell rendering behavior
+
+- Updated `createSrgbMeshGroup` in `gamut-views.tsx` to use `BoxGeometry` with per-vertex colours and `MeshBasicMaterial` on `BackSide`, keeping the outer shell from blocking the view while preserving interior face readability
+- Updated `createHslCylinderGroup` in `gamut-views.tsx` to use `MeshBasicMaterial` with explicit face culling (`FrontSide`) so cylinder visibility behavior can be controlled via side selection instead of opacity blending
+- Removed legacy manual cube vertex/index arrays and the old translucent Phong-based shell path in `gamut-views.tsx` in favor of geometry/material setup consistent with the current sRGB cube rendering approach
+
 ## [1.21.0] - 2026-04-08
 
 ### Fix — sRGB 2D picker / 3D cube axis alignment

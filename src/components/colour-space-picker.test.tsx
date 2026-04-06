@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { canonicalFromSrgb } from "../lib/colour-engine.js";
+import { canonicalFromSrgb, hslFromCanonical } from "../lib/colour-engine.js";
 import type { CanonicalColour } from "../lib/colour-engine.js";
 import { ColourSpacePicker } from "./colour-space-picker.js";
 import type { PickerMode } from "./colour-space-picker.js";
@@ -160,6 +160,35 @@ describe(ColourSpacePicker, () => {
     fireEvent.pointerDown(plane, { clientX: 50, clientY: 50 });
 
     expect(onChange).toHaveBeenCalledOnce();
+  });
+
+  it("maps the top-left of the HSL plane to H=0 and S=1", () => {
+    const onChange = makeMock();
+    renderPicker("HSL", onChange);
+
+    const plane = screen.getByRole("application", { name: "HSL graph" });
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
+
+    fireEvent.pointerDown(plane, { clientX: 0, clientY: 0 });
+
+    const hsl = hslFromCanonical(onChange.mock.lastCall![0]);
+
+    expect(hsl.h).toBeCloseTo(0);
+    expect(hsl.s).toBeCloseTo(1);
+  });
+
+  it("maps the bottom-right of the HSL plane to S=0 (grayscale axis)", () => {
+    const onChange = makeMock();
+    renderPicker("HSL", onChange);
+
+    const plane = screen.getByRole("application", { name: "HSL graph" });
+    vi.spyOn(plane, "getBoundingClientRect").mockReturnValue(MOCK_RECT);
+
+    fireEvent.pointerDown(plane, { clientX: 100, clientY: 100 });
+
+    const hsl = hslFromCanonical(onChange.mock.lastCall![0]);
+
+    expect(hsl.s).toBeCloseTo(0);
   });
 
   // ── Pointer capture ────────────────────────────────────────────────────────

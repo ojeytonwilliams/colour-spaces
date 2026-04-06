@@ -7,7 +7,13 @@ import {
   toHslScenePosition,
   toLabScenePosition,
 } from "./gamut-view-utils.js";
-import { canonicalFromLab, canonicalFromSrgb } from "./colour-engine.js";
+import {
+  canonicalFromHsl,
+  canonicalFromLab,
+  canonicalFromSrgb,
+  hslFromCanonical,
+  isInSrgbGamut,
+} from "./colour-engine.js";
 import type { LabColor } from "./colour-engine.js";
 
 describe("gamut-view-utils", () => {
@@ -152,6 +158,34 @@ describe(getMarkerPosition, () => {
     expect(result[0]).toBeCloseTo(outOfSrgbLab.a / 100, 3);
     expect(result[1]).toBeCloseTo(outOfSrgbLab.l / 50 - 1, 3);
     expect(result[2]).toBeCloseTo(outOfSrgbLab.b / 100, 3);
+  });
+
+  it("matches HSL cylinder projection for a chromatic HSL selection", () => {
+    const canonical = canonicalFromHsl({ h: 210, l: 0.4, s: 0.8 });
+
+    const marker = getMarkerPosition("HSL", canonical);
+    const projected = toHslScenePosition(hslFromCanonical(canonical));
+
+    expect(marker[0]).toBeCloseTo(projected[0], 3);
+    expect(marker[1]).toBeCloseTo(projected[1], 3);
+    expect(marker[2]).toBeCloseTo(projected[2], 3);
+  });
+
+  it("matches HSL cylinder projection for an achromatic HSL selection", () => {
+    const canonical = canonicalFromHsl({ h: 120, l: 0.5, s: 0 });
+
+    const marker = getMarkerPosition("HSL", canonical);
+    const projected = toHslScenePosition(hslFromCanonical(canonical));
+
+    expect(marker[0]).toBeCloseTo(projected[0], 3);
+    expect(marker[1]).toBeCloseTo(projected[1], 3);
+    expect(marker[2]).toBeCloseTo(projected[2], 3);
+  });
+
+  it("keeps HSL-derived canonical colours inside the sRGB gamut", () => {
+    const canonical = canonicalFromHsl({ h: 330, l: 0.2, s: 1 });
+
+    expect(isInSrgbGamut(canonical.lab)).toBe(true);
   });
 });
 
