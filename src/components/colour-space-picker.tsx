@@ -34,6 +34,7 @@ interface ColourPlaneCanvasProps {
 }
 
 interface ColourSpacePickerProps {
+  defaultMode?: PickerMode;
   onChange: (canonical: CanonicalColour) => void;
   value: CanonicalColour;
 }
@@ -493,8 +494,12 @@ const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
   );
 };
 
-const ColourSpacePicker = ({ onChange, value }: ColourSpacePickerProps): ReactElement => {
-  const [mode, setMode] = useState<PickerMode>("SRGB");
+const ColourSpacePicker = ({
+  defaultMode,
+  onChange,
+  value,
+}: ColourSpacePickerProps): ReactElement => {
+  const [mode, setMode] = useState<PickerMode>(defaultMode ?? "SRGB");
   const { cmykDraft, hslDraft, labDraft, srgbDraft } = useColourDraft(value, mode);
 
   return (

@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import type { ReactElement } from "react";
 import { useStore } from "@nanostores/react";
 import { ColourReadout } from "./colour-readout.js";
-import { ColourSpacePicker } from "./colour-space-picker.js";
 import { InfoPanel } from "./info-panel.js";
 import { canonicalStore } from "../lib/colour-store.js";
 
@@ -19,13 +18,14 @@ const ColourControls = (): ReactElement => {
   return (
     <div>
       <div className="gamut-controls">
-        <ColourSpacePicker onChange={(c) => canonicalStore.set(c)} value={canonical} />
         <ColourReadout canonical={canonical} />
         <button
           aria-controls="info-panel"
           aria-expanded={isPanelOpen}
           className="panel-toggle"
-          onClick={() => setIsPanelOpen(true)}
+          onClick={() => {
+            setIsPanelOpen(true);
+          }}
           ref={toggleRef}
           type="button"
         >

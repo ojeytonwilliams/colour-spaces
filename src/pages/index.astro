@@ -1,7 +1,7 @@
 ---
 import { ColourControls } from "../components/colour-controls";
 import { ComparisonView } from "../components/comparison-view";
-import { SrgbView } from "../components/srgb-view";
+import { LeftSpacePanel } from "../components/left-space-panel";
 ---
 
 <!doctype html>
@@ -19,7 +19,7 @@ import { SrgbView } from "../components/srgb-view";
       </header>
       <ColourControls client:load />
       <div class="gamut-layout">
-        <SrgbView client:load />
+        <LeftSpacePanel client:load />
         <ComparisonView client:load />
       </div>
     </main>

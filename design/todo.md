@@ -179,11 +179,11 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 14 — Left SpacePanel Island (RGB ↔ HSL)
 
-- [ ] CODE: Create `LeftSpacePanel` island component that combines the left-column toggle, picker, and 3D view
+- [x] CODE: Create `LeftSpacePanel` island component that combines the left-column toggle, picker, and 3D view
   - Feature: Switchable left-column island
   - Acceptance: `src/components/left-space-panel.tsx` renders an RGB|HSL toggle, `ColourSpacePicker` in the active mode, and `GamutView` in the active mode; toggling RGB ↔ HSL simultaneously switches both the picker and the 3D view without resetting the canonical colour; reads and writes `canonicalStore`; no props required from the page
 
-- [ ] TASK: Remove `SrgbView` island and `ColourControls` island picker section; update `index.astro` to mount `LeftSpacePanel` in place of `SrgbView`
+- [x] TASK: Remove `SrgbView` island and `ColourControls` island picker section; update `index.astro` to mount `LeftSpacePanel` in place of `SrgbView`
   - Acceptance: `index.astro` mounts `<LeftSpacePanel client:load />` where `<SrgbView client:load />` previously appeared; the sRGB 3D view still renders at page load; picker functionality is no longer duplicated in `ColourControls`
 
 ---

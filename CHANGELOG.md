@@ -1,3 +1,12 @@
+## [1.17.0] - 2026-04-06
+
+### Feature — LeftSpacePanel island (RGB ↔ HSL left column)
+
+- Added `defaultMode?: PickerMode` prop to `ColourSpacePicker`; used to set the initial picker mode so external toggles can control it on remount
+- Created `src/components/left-space-panel.tsx`; renders an RGB|HSL toggle, a `ColourSpacePicker` in the active mode (remounted via `key` on toggle), and a `GamutView` in the active mode; reads and writes `canonicalStore`
+- Removed `ColourSpacePicker` from `ColourControls`; the island now shows only `ColourReadout`, the info-panel toggle, and the explainer paragraph
+- Updated `index.astro` to mount `<LeftSpacePanel client:load />` in place of `<SrgbView client:load />`; `SrgbView` import removed
+
 ## [1.16.0] - 2026-04-06
 
 ### Feature — HSL cylinder 3D view
