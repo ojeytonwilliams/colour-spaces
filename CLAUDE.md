@@ -12,9 +12,9 @@ If I ask you to continue
 2. Find the first unchecked item in the incomplete phase
    - If it is a `CODE` item, see the TDD section below.
    - If it is a `TASK` item, it does not require tests even if it requires code or config.
-3. Once the phase is complete create the CHANGELOG (see below) and commit.
+3. Once the phase is complete create the CHANGELOG (see below) and commit. Each phase gets its own commit — never batch multiple phases into one.
 4. Check:
-   - If I have asked you to complete multiple phases (e.g. "Complete phases 2 and 3" or "Complete all remaining phases") continue until that's done
+   - If I have asked you to complete multiple phases (e.g. "Complete phases 2 and 3" or "Complete all remaining phases") go back to step 1 for the next phase
    - Otherwise stop and request my input.
 
 ## Commands
