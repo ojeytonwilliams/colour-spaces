@@ -7,13 +7,14 @@ These are locked for the MVP and must not be changed without updating the PRD an
 ### Reference spaces
 
 - **RGB space**: sRGB (IEC 61966-2-1)
+- **HSL**: cylindrical re-parameterisation of sRGB (same gamut, no new colour space); H ∈ [0, 360°), S ∈ [0, 1], L ∈ [0, 1]
 - **White point**: D65 (daylight, ~6500 K)
 - **Standard observer**: CIE 1931 2° (used for all XYZ ↔ L*a*b\* conversions)
 - **Embedding space**: CIE L*a*b\* with D65/2°
 
 ### Linear-light conversion flow
 
-All colour math operates in **linear-light** RGB. The pipeline is:
+All colour math operates in **linear-light** RGB. The sRGB pipeline is:
 
 ```
 sRGB (encoded) → linear-light RGB → XYZ (D65) → CIE L*a*b*
@@ -25,7 +26,14 @@ Reverse:
 CIE L*a*b* → XYZ (D65) → linear-light RGB → sRGB (encoded)
 ```
 
-`culori` handles the sRGB ↔ linear-light transfer function and the XYZ ↔ L*a*b\* math internally. The colour-engine module relies on `culori` for these steps.
+HSL is derived directly from sRGB (encoded) values with no intermediate linear conversion:
+
+```
+sRGB (encoded) → HSL     (cylindrical re-parameterisation)
+HSL → sRGB (encoded)     (inverse)
+```
+
+`culori` handles the sRGB ↔ linear-light transfer function, the XYZ ↔ L*a*b\* math, and the sRGB ↔ HSL conversion internally. The colour-engine module relies on `culori` for all of these steps.
 
 ### CMYK forward model (linear-light RGB → CMYK)
 
@@ -85,6 +93,10 @@ The colour-engine module exposes exactly these functions (names are illustrative
 | `labToSrgb`             | Convert CIE L*a*b\* to sRGB                            |
 | `srgbToCmyk`            | Convert sRGB to theoretical CMYK                       |
 | `cmykToSrgb`            | Convert CMYK to sRGB via linear-light inverse          |
+| `hslToSrgb`             | Convert HSL to sRGB (encoded)                          |
+| `srgbToHsl`             | Convert sRGB (encoded) to HSL                          |
+| `hslFromCanonical`      | Derive HSL coordinates from a CanonicalColour          |
+| `canonicalFromHsl`      | Construct a CanonicalColour from HSL coordinates       |
 | `isInSrgbGamut`         | Check if a CIE L*a*b\* colour is in sRGB gamut         |
 | `isOutOfGamut`          | Check if a CIE L*a*b\* colour is out of a target gamut |
 | `srgbGamutPoints`       | Sample the sRGB boundary in L*a*b\* space              |

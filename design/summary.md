@@ -10,9 +10,11 @@ Developers and students learning colour theory.
 
 ## Goals
 
-- Show exactly two 3D views at a time using comparison modes: `sRGB → CIE L*a*b*` and `sRGB → CMYK`
-- Keep the sRGB view persistent while the second comparison view switches between L*a*b\* and CMYK
-- Let users pick a colour and see it synchronized across controls, readout, and both visible 3D views
+- Show exactly two interactive columns, each with a 2D picker and a 3D view
+- **Left column** — toggle between RGB (sRGB unit-cube view + RG/B-slider picker) and HSL (HSL cylinder view + H×S/L-slider picker)
+- **Right column** — toggle between CIE L\*a\*b\* (rectangular a\*/b\*/L\* view + b\*/a\*/L\* picker) and CMYK (CMYK view + Y/M/C/K picker)
+- Each column's toggle controls both the picker and the 3D view simultaneously
+- Let users pick a colour and see it synchronized across both columns' pickers, readout, and 3D views
 - Highlight out-of-gamut colours in CMYK regions that sRGB cannot display
 - Provide a collapsible, unobtrusive educational panel explaining colour theory inline
 - Work fully in-browser with no server dependency
@@ -22,7 +24,7 @@ Developers and students learning colour theory.
 - No ICC/colour profile loading
 - No K channel ambiguity explanation
 - No saving or sharing colour selections
-- No colour spaces beyond sRGB, CMYK, and CIE L*a*b\*
+- No colour spaces beyond sRGB/HSL, CMYK, and CIE L\*a\*b\* (HSL is a cylindrical re-parameterisation of sRGB, not a new space)
 - No approximation-based human-visible boundary rendering (deferred pending freely available real data)
 - No legacy browser support
 
@@ -45,8 +47,10 @@ Developers and students learning colour theory.
 
 ## Success Metrics
 
-- User can switch between `sRGB → CIE L*a*b*` and `sRGB → CMYK` and keep orientation in both visible views
-- User can rotate both visible views and identify where a picked colour falls in each
+- User can toggle the left column between RGB and HSL and see the corresponding picker and 3D view change simultaneously
+- User can toggle the right column between CIE L\*a\*b\* and CMYK and see both picker and 3D view change simultaneously
+- Picking a colour in any picker updates the other column's picker, the readout (all four spaces), and both 3D views
+- User can rotate both visible 3D views and identify where a picked colour falls in each
 - Out-of-gamut colours are visually distinct from in-gamut colours
 - Educational panel is accessible, collapsible, and non-intrusive
 - App runs entirely in the browser with no server required
@@ -54,8 +58,10 @@ Developers and students learning colour theory.
 ## Locked Assumptions (MVP)
 
 - sRGB is the reference RGB space (not Display P3 or AdobeRGB)
+- HSL is a cylindrical re-parameterisation of sRGB: H (0–360°), S (0–1), L (0–1); no new colour science is required
 - Embedding/visual comparison space is CIE L*a*b\* using D65 illuminant (daylight white point, ~6500K) and the CIE 1931 2° standard observer
-- Exactly two 3D views are visible at once: persistent sRGB plus one switchable comparison view (L*a*b\* or CMYK)
+- Exactly two columns are visible at once; the left column toggles between RGB and HSL; the right column toggles between CIE L\*a\*b\* and CMYK; each column's toggle controls the picker and the 3D view simultaneously
+- Canonical/internal colour state remains CIELab; all pickers are input views into that state
 - Human-visible boundary rendering is deferred for MVP until freely available real data with clear redistribution terms is acquired and validated
 - If Astro islands are used for controls and view panels, selected-colour state is shared and synchronized deterministically across islands
 - CMYK is represented as a theoretical/idealised model, not tied to a specific printer or ICC profile

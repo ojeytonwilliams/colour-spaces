@@ -161,3 +161,70 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 - [x] CODE: Use pointer capture so picker planes track the pointer when dragged outside the element bounds
   - Feature: Drag-outside-bounds tracking
   - Acceptance: Pressing and dragging on any picker plane (sRGB, LAB, CMYK) continues to update the selected colour when the pointer moves outside the picker area; position is clamped to the plane boundary; a pointer move without a prior pointer down does not fire onChange
+
+---
+
+## Phase 12 — HSL Colour Engine Support
+
+- [ ] CODE: Add HSL ↔ sRGB and HSL ↔ canonical conversions to the colour-engine module
+  - Feature: HSL conversion API
+  - Acceptance: `colour-engine.ts` exports `srgbToHsl`, `hslToSrgb`, `hslFromCanonical`, and `canonicalFromHsl`; `srgbToHsl` / `hslToSrgb` are inverse round-trips for all sRGB gamut colours within floating-point tolerance; `hslFromCanonical` / `canonicalFromHsl` are consistent with the existing `srgbFromCanonical` / `canonicalFromSrgb` pattern; tests cover known reference vectors (e.g. pure red → `{h:0, s:1, l:0.5}`) and an achromatic edge case (`{r:0.5,g:0.5,b:0.5}` → `{h:0, s:0, l:0.5}`)
+
+---
+
+## Phase 13 — HSL Picker Component
+
+- [ ] CODE: Add `'HSL'` mode to `ColourSpacePicker` with a rectangular H×S 2D plane and an L slider
+  - Feature: HSL rectangular picker
+  - Acceptance: `ColourSpacePicker` renders an H (x-axis, 0–360°) × S (y-axis, 0–1) 2D plane with a gradient background showing the full hue range; an L slider below controls lightness (0–1); selecting a point or moving the slider calls `onChange` with the updated `CanonicalColour`; the marker reflects the current canonical state expressed in HSL coordinates; gradient renders the hue strip across x and a saturation fade across y; existing sRGB, LAB, and CMYK picker modes are unaffected
+
+---
+
+## Phase 14 — HSL Cylinder 3D View
+
+- [ ] CODE: Add `mode="HSL"` to `GamutView` rendering an HSL cylinder geometry
+  - Feature: HSL cylinder 3D view
+  - Acceptance: `GamutView` with `mode="HSL"` renders an HSL cylinder with H mapped to angle (0–360°), S mapped to radial distance from centre (0–1), and L mapped to vertical height (0–1); the cylinder surface uses per-vertex colour derived from H/S/L coordinates; the selected-colour marker is correctly positioned on the cylinder surface using `hslFromCanonical`; the cylinder is rotatable and zoomable via the same controls as the existing sRGB/LAB/CMYK views; existing modes are unaffected
+
+---
+
+## Phase 15 — Left SpacePanel Island (RGB ↔ HSL)
+
+- [ ] CODE: Create `LeftSpacePanel` island component that combines the left-column toggle, picker, and 3D view
+  - Feature: Switchable left-column island
+  - Acceptance: `src/components/left-space-panel.tsx` renders an RGB|HSL toggle, `ColourSpacePicker` in the active mode, and `GamutView` in the active mode; toggling RGB ↔ HSL simultaneously switches both the picker and the 3D view without resetting the canonical colour; reads and writes `canonicalStore`; no props required from the page
+
+- [ ] TASK: Remove `SrgbView` island and `ColourControls` island picker section; update `index.astro` to mount `LeftSpacePanel` in place of `SrgbView`
+  - Acceptance: `index.astro` mounts `<LeftSpacePanel client:load />` where `<SrgbView client:load />` previously appeared; the sRGB 3D view still renders at page load; picker functionality is no longer duplicated in `ColourControls`
+
+---
+
+## Phase 16 — Right SpacePanel Island (CIELab ↔ CMYK)
+
+- [ ] CODE: Refactor `ComparisonView` into `RightSpacePanel` that mirrors the left-column structure with a CIELab|CMYK toggle, picker, and 3D view
+  - Feature: Switchable right-column island
+  - Acceptance: `src/components/right-space-panel.tsx` (or renamed `comparison-view.tsx`) renders a CIELab|CMYK toggle, `ColourSpacePicker` in the active mode, and `GamutView` in the active mode; toggling CIELab ↔ CMYK switches both the picker and the 3D view simultaneously; canonical colour is preserved across toggle; reads `canonicalStore`; the CIELab view renders only the sRGB hull in L\*a\*b\* space with axis cues — CMYK geometry does not appear in the CIELab view; the CMYK view renders only CMYK K-slices — these two views never render each other's geometry
+
+---
+
+## Phase 17 — Readout, InfoPanel, and Layout Wiring
+
+- [ ] CODE: Update `ColourReadout` to display values for all four spaces: sRGB, HSL, CIE L\*a\*b\*, and CMYK
+  - Feature: Four-space readout
+  - Acceptance: Readout shows a row each for (R,G,B), (H°,S%,L%), (L\*,a\*,b\*), and (C,M,Y,K); HSL row uses `hslFromCanonical`; clipped indicator logic applies to the sRGB and CMYK rows as before; HSL row is never clipped (it shares the sRGB gamut)
+
+- [ ] TASK: Update `index.astro` layout to place `LeftSpacePanel` and `RightSpacePanel` side by side with `ColourReadout` below (or inline) and `InfoPanel` accessible via a persistent toggle button
+  - Acceptance: Page mounts `<LeftSpacePanel client:load />`, `<RightSpacePanel client:load />`, `ColourReadout` (reading canonicalStore), and `InfoPanel` toggle; `ColourControls` picker section is fully removed; layout remains usable at 1280px+ viewport
+
+---
+
+## Phase 18 — Validation and Release Readiness
+
+- [ ] TASK: Add integration tests for the HSL picker → canonical → HSL cylinder projection round-trip
+  - Acceptance: Test selects an HSL colour via `canonicalFromHsl`, projects it with `hslFromCanonical`, and asserts the result matches within epsilon; test covers at least one hue, one achromatic, and one out-of-sRGB case (confirm HSL is always in-sRGB-gamut)
+
+- [ ] TASK: Run quality gates (`pnpm test --run`, `pnpm lint`, `pnpm check`) and resolve only new-feature-related failures
+  - Acceptance: All three commands pass with no regressions; new HSL engine exports have ≥90% branch coverage in colour-engine tests
+
+- [ ] TASK: Perform manual accessibility review of left-column toggle, HSL picker keyboard operability, and readout HSL row
+  - Acceptance: Both column toggles are keyboard-focusable and operable (Enter/Space); HSL picker 2D plane and L slider are keyboard-navigable; HSL readout row has accessible label
