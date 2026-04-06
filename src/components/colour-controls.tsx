@@ -17,8 +17,10 @@ const ColourControls = (): ReactElement => {
 
   return (
     <div>
-      <div className="gamut-controls">
-        <ColourReadout canonical={canonical} />
+      <p className="gamut-explainer">
+        Each colour space is a coordinate system; its gamut is the subset of visible colours it can
+        represent. A colour selected in one space may fall outside another&apos;s gamut, so values
+        are mapped to the nearest representable point.{" "}
         <button
           aria-controls="info-panel"
           aria-expanded={isPanelOpen}
@@ -31,12 +33,8 @@ const ColourControls = (): ReactElement => {
         >
           Colour theory
         </button>
-      </div>
-      <p className="gamut-explainer">
-        Each colour space is a coordinate system; its gamut is the subset of visible colours it can
-        represent. A colour selected in one space may fall outside another&apos;s gamut, so values
-        are mapped to the nearest representable point.
       </p>
+      <ColourReadout canonical={canonical} />
       <InfoPanel isOpen={isPanelOpen} onClose={closePanel} />
     </div>
   );

@@ -209,15 +209,15 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 17 — UX Consistency: Toggles, Layout, and Controls
 
-- [ ] CODE: Adopt `role="tablist"` / `role="tab"` / `aria-selected` for the column toggles and unify their CSS classes with the picker-mode buttons
+- [x] CODE: Adopt `role="tablist"` / `role="tab"` / `aria-selected` for the column toggles and unify their CSS classes with the picker-mode buttons
   - Feature: Accessible column toggles with consistent styling
   - Acceptance: Both `LeftSpacePanel` and `RightSpacePanel` column toggles use `role="tablist"` on the container, `role="tab"` on each button, and `aria-selected` instead of `aria-pressed`; toggle buttons share the same CSS class names as the picker-mode buttons (`picker-mode__button` / `picker-mode__button--active`); visual appearance of column toggles matches existing picker-mode buttons; existing toggle behaviour tests continue to pass
 
-- [ ] CODE: Remove the internal picker-mode button row from `ColourSpacePicker` and accept `mode` as a required external prop
+- [x] CODE: Remove the internal picker-mode button row from `ColourSpacePicker` and accept `mode` as a required external prop
   - Feature: Externally controlled picker mode
   - Acceptance: `ColourSpacePicker` no longer renders the four-button tab row; `mode` is a required prop; `defaultMode` prop is removed; the picker renders the correct sub-picker for the given mode; `LeftSpacePanel` and `RightSpacePanel` pass the mode derived from their own toggle state; existing per-mode rendering tests continue to pass
 
-- [ ] CODE: Move `ColourReadout` to appear between the description paragraph and the column panels, and place the colour-theory button inline with the description
+- [x] CODE: Move `ColourReadout` to appear between the description paragraph and the column panels, and place the colour-theory button inline with the description
   - Feature: Readout and InfoPanel trigger placement
   - Acceptance: The colour-coordinates readout is rendered between the explainer description and the two column panels (i.e. inside `ColourControls` or `index.astro`, below the description and above `LeftSpacePanel` / `RightSpacePanel`); the "Colour theory" button appears inline or immediately adjacent to the description paragraph rather than in a separate block; `ColourControls` is updated accordingly; layout remains usable at 1280px+ viewport
 

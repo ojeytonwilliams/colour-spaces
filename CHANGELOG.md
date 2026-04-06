@@ -1,3 +1,11 @@
+## [1.20.0] - 2026-04-06
+
+### Feature — UX consistency: accessible toggles, externally controlled picker mode, readout placement
+
+- Updated `LeftSpacePanel` and `RightSpacePanel` column toggles to use `role="tablist"` on the container, `role="tab"` on each button, and `aria-selected` instead of `aria-pressed`; toggle buttons now share `picker-mode__button` / `picker-mode__button--active` CSS classes with the existing picker-mode style
+- Removed the internal picker-mode button row from `ColourSpacePicker`; `mode` is now a required external prop; `defaultMode` prop removed; panels pass their toggle-derived mode directly without needing to remount the picker via `key`
+- Moved `ColourReadout` above the gamut-layout columns and placed the "Colour theory" button inline with the explainer description paragraph; `ColourControls` updated accordingly; `index.astro` mount order updated
+
 ## [1.19.0] - 2026-04-06
 
 ### Feature — Four-space readout and layout wiring

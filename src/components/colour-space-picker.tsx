@@ -34,7 +34,7 @@ interface ColourPlaneCanvasProps {
 }
 
 interface ColourSpacePickerProps {
-  defaultMode?: PickerMode;
+  mode: PickerMode;
   onChange: (canonical: CanonicalColour) => void;
   value: CanonicalColour;
 }
@@ -99,7 +99,6 @@ const LAB_LIGHTNESS_MAX = 100;
 const LAB_LIGHTNESS_MIN = 0;
 const LAB_PLANE_HEIGHT = 160;
 const LAB_PLANE_WIDTH = 208;
-const PICKER_MODES: PickerMode[] = ["SRGB", "HSL", "LAB", "CMYK"];
 const SRGB_AXIS_MAX = 1;
 const SRGB_AXIS_MIN = 0;
 const SRGB_PLANE_HEIGHT = 160;
@@ -494,34 +493,11 @@ const SrgbPicker = ({ draft, onChange }: SrgbPickerProps): ReactElement => {
   );
 };
 
-const ColourSpacePicker = ({
-  defaultMode,
-  onChange,
-  value,
-}: ColourSpacePickerProps): ReactElement => {
-  const [mode, setMode] = useState<PickerMode>(defaultMode ?? "SRGB");
+const ColourSpacePicker = ({ mode, onChange, value }: ColourSpacePickerProps): ReactElement => {
   const { cmykDraft, hslDraft, labDraft, srgbDraft } = useColourDraft(value, mode);
 
   return (
     <section className="colour-space-picker">
-      <div aria-label="Colour space picker mode" className="picker-mode" role="tablist">
-        {PICKER_MODES.map((pickerMode) => (
-          <button
-            aria-selected={mode === pickerMode}
-            className={
-              mode === pickerMode
-                ? "picker-mode__button picker-mode__button--active"
-                : "picker-mode__button"
-            }
-            key={pickerMode}
-            onClick={() => setMode(pickerMode)}
-            role="tab"
-            type="button"
-          >
-            {pickerMode}
-          </button>
-        ))}
-      </div>
       {mode === "SRGB" ? (
         <SrgbPicker draft={srgbDraft} onChange={(srgb) => onChange(canonicalFromSrgb(srgb))} />
       ) : null}

@@ -8,17 +8,17 @@ vi.mock("./gamut-views.js", () => ({
 }));
 
 describe(RightSpacePanel, () => {
-  it("renders CIELab and CMYK toggle buttons", () => {
+  it("renders CIELab and CMYK tab buttons", () => {
     render(<RightSpacePanel />);
 
-    expect(screen.getByRole("button", { name: "CIELab" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "CMYK" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "CIELab" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "CMYK" })).toBeInTheDocument();
   });
 
   it("starts in CIELab mode", () => {
     render(<RightSpacePanel />);
 
-    expect(screen.getByRole("button", { name: "CIELab" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("tab", { name: "CIELab" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("starts with the LAB 3D view visible", () => {
@@ -27,46 +27,21 @@ describe(RightSpacePanel, () => {
     expect(screen.getByTestId("gamut-view-LAB")).toBeInTheDocument();
   });
 
-  it("starts with the LAB picker tab active", () => {
-    render(<RightSpacePanel />);
-
-    expect(screen.getByRole("tab", { name: "LAB" })).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("clicking CMYK activates the CMYK toggle", async () => {
+  it("clicking CMYK activates the CMYK tab", async () => {
     const user = userEvent.setup();
     render(<RightSpacePanel />);
 
-    await user.click(screen.getByRole("button", { name: "CMYK" }));
+    await user.click(screen.getByRole("tab", { name: "CMYK" }));
 
-    expect(screen.getByRole("button", { name: "CMYK" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("tab", { name: "CMYK" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("clicking CMYK switches to the CMYK 3D view", async () => {
     const user = userEvent.setup();
     render(<RightSpacePanel />);
 
-    await user.click(screen.getByRole("button", { name: "CMYK" }));
+    await user.click(screen.getByRole("tab", { name: "CMYK" }));
 
     expect(screen.getByTestId("gamut-view-CMYK")).toBeInTheDocument();
-  });
-
-  it("clicking CMYK switches the picker to CMYK mode", async () => {
-    const user = userEvent.setup();
-    render(<RightSpacePanel />);
-
-    await user.click(screen.getByRole("button", { name: "CMYK" }));
-
-    expect(screen.getByRole("tab", { name: "CMYK" })).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("switching back to CIELab restores the LAB picker", async () => {
-    const user = userEvent.setup();
-    render(<RightSpacePanel />);
-
-    await user.click(screen.getByRole("button", { name: "CMYK" }));
-    await user.click(screen.getByRole("button", { name: "CIELab" }));
-
-    expect(screen.getByRole("tab", { name: "LAB" })).toHaveAttribute("aria-selected", "true");
   });
 });

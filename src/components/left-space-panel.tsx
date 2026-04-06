@@ -42,15 +42,16 @@ const LeftSpacePanel = (): ReactElement => {
 
   return (
     <div className="left-space-panel">
-      <div className="space-toggle">
+      <div aria-label="Left space panel mode" className="picker-mode" role="tablist">
         {LEFT_PANEL_MODES.map((m) => (
           <button
-            aria-pressed={mode === m}
-            className={`space-toggle__button${mode === m ? " space-toggle__button--active" : ""}`}
+            aria-selected={mode === m}
+            className={`picker-mode__button${mode === m ? " picker-mode__button--active" : ""}`}
             key={m}
             onClick={() => {
               setMode(m);
             }}
+            role="tab"
             type="button"
           >
             {m}
@@ -58,8 +59,7 @@ const LeftSpacePanel = (): ReactElement => {
         ))}
       </div>
       <ColourSpacePicker
-        defaultMode={pickerMode}
-        key={mode}
+        mode={pickerMode}
         onChange={(c) => {
           canonicalStore.set(c);
         }}

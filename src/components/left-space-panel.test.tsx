@@ -8,17 +8,17 @@ vi.mock("./gamut-views.js", () => ({
 }));
 
 describe(LeftSpacePanel, () => {
-  it("renders RGB and HSL toggle buttons", () => {
+  it("renders RGB and HSL tab buttons", () => {
     render(<LeftSpacePanel />);
 
-    expect(screen.getByRole("button", { name: "RGB" })).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "HSL" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "RGB" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: "HSL" })).toBeInTheDocument();
   });
 
   it("starts in RGB mode", () => {
     render(<LeftSpacePanel />);
 
-    expect(screen.getByRole("button", { name: "RGB" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("tab", { name: "RGB" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("starts with the sRGB 3D view visible", () => {
@@ -27,47 +27,22 @@ describe(LeftSpacePanel, () => {
     expect(screen.getByTestId("gamut-view-SRGB")).toBeInTheDocument();
   });
 
-  it("starts with the SRGB picker tab active", () => {
-    render(<LeftSpacePanel />);
-
-    expect(screen.getByRole("tab", { name: "SRGB" })).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("clicking HSL activates the HSL toggle", async () => {
+  it("clicking HSL activates the HSL tab", async () => {
     const user = userEvent.setup();
     render(<LeftSpacePanel />);
 
-    await user.click(screen.getByRole("button", { name: "HSL" }));
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
 
-    expect(screen.getByRole("button", { name: "HSL" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("tab", { name: "HSL" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("clicking HSL switches to the HSL 3D view", async () => {
     const user = userEvent.setup();
     render(<LeftSpacePanel />);
 
-    await user.click(screen.getByRole("button", { name: "HSL" }));
+    await user.click(screen.getByRole("tab", { name: "HSL" }));
 
     expect(screen.getByTestId("gamut-view-HSL")).toBeInTheDocument();
-  });
-
-  it("clicking HSL switches the picker to HSL mode", async () => {
-    const user = userEvent.setup();
-    render(<LeftSpacePanel />);
-
-    await user.click(screen.getByRole("button", { name: "HSL" }));
-
-    expect(screen.getByRole("tab", { name: "HSL" })).toHaveAttribute("aria-selected", "true");
-  });
-
-  it("switching back to RGB restores the sRGB picker", async () => {
-    const user = userEvent.setup();
-    render(<LeftSpacePanel />);
-
-    await user.click(screen.getByRole("button", { name: "HSL" }));
-    await user.click(screen.getByRole("button", { name: "RGB" }));
-
-    expect(screen.getByRole("tab", { name: "SRGB" })).toHaveAttribute("aria-selected", "true");
   });
 
   it("clicking the colour picker plane calls canonicalStore.set", () => {
@@ -89,7 +64,6 @@ describe(LeftSpacePanel, () => {
 
     fireEvent.pointerDown(plane, { clientX: 50, clientY: 50 });
 
-    // The canonicalStore is updated; we just verify onChange was called by checking
     // The picker plane responded (no throw)
     expect(plane).toBeInTheDocument();
   });
