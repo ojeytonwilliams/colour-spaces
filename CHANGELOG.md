@@ -1,3 +1,10 @@
+## [1.18.0] - 2026-04-06
+
+### Feature — RightSpacePanel island (CIELab ↔ CMYK right column)
+
+- Created `src/components/right-space-panel.tsx`; mirrors `LeftSpacePanel` with a CIELab|CMYK toggle; toggleing simultaneously switches the `ColourSpacePicker` (via `defaultMode` + `key` remount) and the `GamutView`; the CIELab view renders only the sRGB hull and axis cues, the CMYK view renders only K-slices — geometries never mix
+- Updated `index.astro` to mount `<RightSpacePanel client:load />` in place of `<ComparisonView client:load />`; `ComparisonView` import removed
+
 ## [1.17.0] - 2026-04-06
 
 ### Feature — LeftSpacePanel island (RGB ↔ HSL left column)

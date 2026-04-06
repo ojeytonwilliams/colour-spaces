@@ -190,7 +190,7 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ## Phase 15 — Right SpacePanel Island (CIELab ↔ CMYK)
 
-- [ ] CODE: Refactor `ComparisonView` into `RightSpacePanel` that mirrors the left-column structure with a CIELab|CMYK toggle, picker, and 3D view
+- [x] CODE: Refactor `ComparisonView` into `RightSpacePanel` that mirrors the left-column structure with a CIELab|CMYK toggle, picker, and 3D view
   - Feature: Switchable right-column island
   - Acceptance: `src/components/right-space-panel.tsx` (or renamed `comparison-view.tsx`) renders a CIELab|CMYK toggle, `ColourSpacePicker` in the active mode, and `GamutView` in the active mode; toggling CIELab ↔ CMYK switches both the picker and the 3D view simultaneously; canonical colour is preserved across toggle; reads `canonicalStore`; the CIELab view renders only the sRGB hull in L\*a\*b\* space with axis cues — CMYK geometry does not appear in the CIELab view; the CMYK view renders only CMYK K-slices — these two views never render each other's geometry
 
