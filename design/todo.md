@@ -227,7 +227,23 @@ This TODO replaces the original build-plan checklist. It captures only the work 
 
 ---
 
-## Phase 18 — Validation and Release Readiness
+## Phase 18 — Left-Column Coordinate Guides and Picker-Slice Embedding
+
+- [ ] CODE: Add native axis overlays to the RGB cube and HSL cylinder views
+  - Feature: RGB/HSL axis guide overlays
+  - Acceptance: `GamutView` renders persistent, non-obscuring axis cues in RGB mode (R/G/B) and HSL mode (H/S/L); RGB axis overlays appear only in RGB mode and HSL axis overlays appear only in HSL mode; axis cues remain visible during rotate/zoom; existing LAB and CMYK axis/geometry behavior is unaffected
+
+- [ ] CODE: Add a shared left-column toggle for embedding picker-plane slices into the active 3D view
+  - Feature: Picker-slice embedding toggle
+  - Acceptance: Left column exposes a toggleable control (default OFF) that, when ON, renders an opaque slice matching the active picker plane: RGB mode shows a B-constant RG plane slice and HSL mode shows an L-constant HS disk slice; embedded slices are absent when the toggle is OFF and present only in the active left-column mode when the toggle is ON; switching RGB↔HSL preserves toggle state and selected colour
+
+- [ ] CODE: Keep embedded slice geometry synchronized with canonical state and picker controls
+  - Feature: Live slice synchronization
+  - Acceptance: In RGB mode, changing B updates the embedded RG slice depth immediately; in HSL mode, changing L updates the embedded HS disk height immediately; RGB uses B-slice plane semantics and HSL uses L-slice disk semantics; the selected-colour marker remains visible and consistent with the current colour while a slice is rendered
+
+---
+
+## Phase 19 — Validation and Release Readiness
 
 - [ ] TASK: Add integration tests for the HSL picker → canonical → HSL cylinder projection round-trip
   - Acceptance: Test selects an HSL colour via `canonicalFromHsl`, projects it with `hslFromCanonical`, and asserts the result matches within epsilon; test covers at least one hue, one achromatic, and one out-of-sRGB case (confirm HSL is always in-sRGB-gamut)

@@ -20,6 +20,8 @@ A browser-based educational tool for developers and students to learn what colou
 | student   | see the CMYK gamut at K=0 and K=50%                                                      | I can understand how the K channel affects the printable gamut                      |
 | student   | read an explanation of colour theory without leaving the page                            | I can learn while interacting with the visualization                                |
 | student   | collapse the educational panel                                                           | the visualization is not obscured when I don't need explanations                    |
+| student   | see axis guides on the RGB cube and HSL cylinder                                         | I can understand how picker dimensions map to 3D coordinates                        |
+| student   | toggle a slice overlay that embeds the active picker plane into each 3D left-column view | I can directly connect the 2D picker position to the 3D shape                       |
 
 ---
 
@@ -31,6 +33,9 @@ A browser-based educational tool for developers and students to learn what colou
 - **Left column** view toggle (RGB | HSL):
   - RGB: sRGB unit cube in R/G/B coordinates (unchanged from current)
   - HSL: HSL cylinder with H=angle (0–360°), S=radius (0–1), L=height (0–1)
+- RGB and HSL 3D views include persistent axis cues for their native coordinates:
+  - RGB axis cues label and orient R, G, and B directions on the cube
+  - HSL axis cues label and orient hue (angular), saturation (radial), and lightness (vertical) directions on the cylinder
 - **Right column** view toggle (CIELab | CMYK):
   - CIE L\*a\*b\*: sRGB gamut in Cartesian L\*/a\*/b\* coordinates with axis cues and embedded sRGB hull; CMYK geometry does not appear in this view
   - CMYK: K=0 and K=50% slices projected into L\*a\*b\* space; the CIELab view is not shown simultaneously; sRGB hull may appear as a reference overlay within this CMYK view
@@ -47,6 +52,11 @@ A browser-based educational tool for developers and students to learn what colou
 - The CMYK picker uses a rectangular graph where x-axis is Y and y-axis is M, plus two sliders controlling C and K
 - The selected colour is highlighted as a point in both currently visible 3D views
 - Numerical values are displayed for the selected colour in all four spaces: (R,G,B), (H,S,L), (C,M,Y,K), and (L\*,a\*,b\*) regardless of which picker mode produced the selection
+- Left-column 3D views support a shared toggleable picker-slice embedding overlay:
+  - In RGB mode, render an opaque plane slice at the active B value (matching the RG picker plane)
+  - In HSL mode, render an opaque disk slice at the active L value (matching the HS picker plane)
+  - The slice overlay defaults off, can be toggled on/off without changing the selected colour, and updates continuously as B or L changes
+  - Slice overlay rendering must not remove or hide the selected-colour marker
 
 **F5 — Shared State Across Islands**
 
