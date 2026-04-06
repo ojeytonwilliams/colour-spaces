@@ -1,4 +1,5 @@
 import {
+  getEmbeddedSrgbSliceZ,
   getCameraKeyAction,
   getHslAxisDefinitions,
   getKeyboardBindingRows,
@@ -87,7 +88,15 @@ describe(getMarkerPosition, () => {
 
     expect(result[0]).toBeCloseTo(0.5, 3);
     expect(result[1]).toBeCloseTo(-0.5, 3);
-    expect(result[2]).toBeCloseTo(-0.5, 3);
+    expect(result[2]).toBeCloseTo(getEmbeddedSrgbSliceZ(canonical.srgb.b), 6);
+  });
+
+  it("keeps SRGB marker depth aligned with embedded SRGB slice depth", () => {
+    const canonical = canonicalFromSrgb({ b: 0.2, g: 0.4, r: 0.6 });
+
+    const result = getMarkerPosition("SRGB", canonical);
+
+    expect(result[2]).toBeCloseTo(getEmbeddedSrgbSliceZ(canonical.srgb.b), 6);
   });
 
   it("returns the cube centre for mid-grey in SRGB mode", () => {
@@ -188,6 +197,28 @@ describe(getMarkerPosition, () => {
     const canonical = canonicalFromHsl({ h: 330, l: 0.2, s: 1 });
 
     expect(isInSrgbGamut(canonical.lab)).toBe(true);
+  });
+});
+
+describe(getEmbeddedSrgbSliceZ, () => {
+  it("offsets the B=0 slice slightly inside the back cube face", () => {
+    const result = getEmbeddedSrgbSliceZ(0);
+
+    expect(result).toBeGreaterThan(-0.5);
+    expect(result).toBeLessThan(0);
+  });
+
+  it("offsets the B=1 slice slightly inside the front cube face", () => {
+    const result = getEmbeddedSrgbSliceZ(1);
+
+    expect(result).toBeLessThan(0.5);
+    expect(result).toBeGreaterThan(0);
+  });
+
+  it("maps interior slices with z equal to b minus 0.5", () => {
+    const result = getEmbeddedSrgbSliceZ(0.25);
+
+    expect(result).toBeCloseTo(-0.25, 6);
   });
 });
 

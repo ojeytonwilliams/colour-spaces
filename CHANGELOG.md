@@ -1,3 +1,14 @@
+## [1.22.1] - 2026-04-06
+
+### Fix — Embedded sRGB slice orientation and camera-facing visibility
+
+- Reworked `createSrgbSliceMesh` in `gamut-views.tsx` to use explicit `BufferGeometry` front/back faces with `BackSide` rendering, preserving the cube wall colour mapping while keeping the interior projection visually consistent
+- Added `shouldShowSrgbSlice(blue, cameraZ)` in `gamut-views.tsx`; the embedded sRGB slice now hides when it is flush with the wall facing the camera (+Z hides at B=0, -Z hides at B=1), preventing wall-z-fighting artifacts while orbiting
+- Updated slice lifecycle in `GamutView` (`updateSlice`) to include camera depth in state, clamp slice values, and re-evaluate visibility during animation frames so slice rendering stays correct as camera position changes
+- Added `getEmbeddedSrgbSliceZ()` to `gamut-view-utils.ts` and switched SRGB marker depth to use it, keeping marker/slice alignment while offsetting boundary slices slightly inside cube surfaces
+- Added targeted tests in `gamut-views.test.tsx` and `gamut-view-utils.test.ts` for sRGB slice colour mapping, `BackSide` material usage, wall-touch visibility rules, and embedded-z boundary/interior behavior
+- Updated the left-panel Embed slice control to include `aria-pressed` and active button styling parity in `left-space-panel.tsx`
+
 ## [1.22.0] - 2026-04-06
 
 ### Feature — Left-column axis overlays and picker-slice embedding

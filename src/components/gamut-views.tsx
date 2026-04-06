@@ -18,7 +18,6 @@ import {
   MeshBasicMaterial,
   MeshPhongMaterial,
   PerspectiveCamera,
-  PlaneGeometry,
   Scene,
   SphereGeometry,
   Vector3,
@@ -35,6 +34,7 @@ import {
 } from "../lib/colour-engine.js";
 import type { CanonicalColour, GamutSpace } from "../lib/colour-engine.js";
 import {
+  getEmbeddedSrgbSliceZ,
   getCameraKeyAction,
   getHslAxisDefinitions,
   getKeyboardBindingRows,
@@ -52,7 +52,7 @@ interface RuntimeState {
   initialCameraPosition: Vector3;
   initialTarget: Vector3;
   marker: Mesh;
-  updateSlice: (show: boolean, value: number | undefined) => void;
+  updateSlice: (show: boolean, value: number | undefined, cameraZ: number) => void;
 }
 
 interface GamutViewProps {
@@ -93,6 +93,10 @@ const SCENE_BACKGROUND = "#0b1020";
 const SRGB_BOUNDARY_SAMPLES = 6;
 const SRGB_CUBE_SIZE = 1;
 const SRGB_EDGE_COLOR = "#e5e7eb";
+const SRGB_MAX_BLUE = 1;
+const SRGB_MIN_BLUE = 0;
+const SRGB_SLICE_OPACITY = 1;
+const SRGB_SLICE_WALL_TOUCH_EPSILON = 0.0005;
 
 const tupleToVector3 = (position: [number, number, number]): Vector3 =>
   new Vector3(position[0], position[1], position[2]);
@@ -196,21 +200,43 @@ const createSceneAxisGroup = (definitions: ReturnType<typeof getRgbAxisDefinitio
 };
 
 const createSrgbSliceMesh = (b: number): Mesh => {
-  const geometry = new PlaneGeometry(1, 1);
-  const positionAttr = geometry.getAttribute("position");
-  const colors: number[] = [];
+  // 8 vertices: 0-3 = front face (CCW from +Z), 4-7 = back face (CCW from -Z)
+  // Both faces share the cube wall mapping: r = x + 0.5, g = y + 0.5, b = constant
+  const positions: number[] = [
+    -0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5, 0, -0.5, 0.5, 0, -0.5, -0.5, 0, 0.5, -0.5, 0, 0.5, 0.5,
+    0, -0.5, 0.5, 0,
+  ];
+  const colors: number[] = [0, 0, b, 1, 0, b, 1, 1, b, 0, 1, b, 0, 0, b, 1, 0, b, 1, 1, b, 0, 1, b];
 
-  for (let i = 0; i < positionAttr.count; i += 1) {
-    colors.push(positionAttr.getX(i) + 0.5, positionAttr.getY(i) + 0.5, b);
-  }
-
+  const geometry = new BufferGeometry();
+  geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
   geometry.setAttribute("color", new Float32BufferAttribute(colors, 3));
+  geometry.setIndex([0, 1, 2, 0, 2, 3, 5, 4, 7, 5, 7, 6]);
 
-  const mesh = new Mesh(geometry, new MeshBasicMaterial({ side: DoubleSide, vertexColors: true }));
+  const mesh = new Mesh(
+    geometry,
+    new MeshBasicMaterial({
+      depthWrite: true,
+      opacity: SRGB_SLICE_OPACITY,
+      side: BackSide,
+      transparent: false,
+      vertexColors: true,
+    }),
+  );
 
-  mesh.position.set(0, 0, b - 0.5);
+  mesh.position.set(0, 0, getEmbeddedSrgbSliceZ(b));
 
   return mesh;
+};
+
+const shouldShowSrgbSlice = (blue: number, cameraZ: number): boolean => {
+  const boundedBlue = Math.max(SRGB_MIN_BLUE, Math.min(SRGB_MAX_BLUE, blue));
+
+  if (cameraZ >= 0) {
+    return boundedBlue > SRGB_MIN_BLUE + SRGB_SLICE_WALL_TOUCH_EPSILON;
+  }
+
+  return boundedBlue < SRGB_MAX_BLUE - SRGB_SLICE_WALL_TOUCH_EPSILON;
 };
 
 const createHslDiskMesh = (l: number): Mesh => {
@@ -553,7 +579,24 @@ const GamutView = ({
 
     let sliceObject: Mesh | null = null;
 
-    const updateSlice = (show: boolean, value: number | undefined): void => {
+    let lastSliceState = "";
+
+    const updateSlice = (show: boolean, value: number | undefined, cameraZ: number): void => {
+      const boundedValue = value === undefined ? undefined : Math.max(0, Math.min(1, value));
+      const showSrgbSlice =
+        mode === "SRGB" &&
+        show &&
+        boundedValue !== undefined &&
+        shouldShowSrgbSlice(boundedValue, cameraZ);
+      const showHslSlice = mode === "HSL" && show && boundedValue !== undefined;
+      const nextSliceState = `${showSrgbSlice}-${showHslSlice}-${boundedValue ?? "none"}`;
+
+      if (nextSliceState === lastSliceState) {
+        return;
+      }
+
+      lastSliceState = nextSliceState;
+
       if (sliceObject !== null) {
         scene.remove(sliceObject);
         sliceObject.geometry.dispose();
@@ -561,15 +604,15 @@ const GamutView = ({
         sliceObject = null;
       }
 
-      if (!show || value === undefined) {
+      if (!showSrgbSlice && !showHslSlice) {
         return;
       }
 
-      if (mode === "SRGB") {
-        sliceObject = createSrgbSliceMesh(value);
+      if (showSrgbSlice && boundedValue !== undefined) {
+        sliceObject = createSrgbSliceMesh(boundedValue);
         scene.add(sliceObject);
-      } else if (mode === "HSL") {
-        sliceObject = createHslDiskMesh(value);
+      } else if (showHslSlice && boundedValue !== undefined) {
+        sliceObject = createHslDiskMesh(boundedValue);
         scene.add(sliceObject);
       }
     };
@@ -579,7 +622,7 @@ const GamutView = ({
     scene.add(createGamutObject(mode));
     scene.add(marker);
 
-    updateSlice(showSliceRef.current, sliceValueRef.current);
+    updateSlice(showSliceRef.current, sliceValueRef.current, camera.position.z);
 
     runtimeRef.current = {
       camera,
@@ -594,6 +637,7 @@ const GamutView = ({
 
     const renderFrame = (): void => {
       controls.update();
+      updateSlice(showSliceRef.current, sliceValueRef.current, camera.position.z);
       renderer.render(scene, camera);
       animationFrameId = window.requestAnimationFrame(renderFrame);
     };
@@ -651,7 +695,9 @@ const GamutView = ({
   }, [canonical, mode]);
 
   useEffect(() => {
-    runtimeRef.current?.updateSlice(showSlice ?? false, sliceValue);
+    const runtime = runtimeRef.current;
+
+    runtime?.updateSlice(showSlice ?? false, sliceValue, runtime.camera.position.z);
   }, [showSlice, sliceValue]);
 
   const onKeyDown = (event: ReactKeyboardEvent<HTMLElement>): void => {
@@ -706,5 +752,5 @@ const GamutView = ({
   );
 };
 
-export { GamutView };
+export { GamutView, createSrgbSliceMesh, shouldShowSrgbSlice };
 export type { GamutViewProps };

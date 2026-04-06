@@ -43,6 +43,7 @@ const LAB_AXIS_SCALE = 100;
 const LAB_LIGHTNESS_OFFSET = 1;
 const LAB_LIGHTNESS_SCALE = 50;
 const SRGB_CUBE_HALF = 0.5;
+const SRGB_SLICE_SURFACE_EPSILON = 0.001;
 
 const CAMERA_KEY_ACTIONS: Record<string, CameraKeyAction> = {
   "+": "ZOOM_IN",
@@ -98,7 +99,7 @@ const getMarkerPosition = (
   if (mode === "SRGB") {
     const { srgb } = canonical;
 
-    return [srgb.r - SRGB_CUBE_HALF, srgb.g - SRGB_CUBE_HALF, srgb.b - SRGB_CUBE_HALF];
+    return [srgb.r - SRGB_CUBE_HALF, srgb.g - SRGB_CUBE_HALF, getEmbeddedSrgbSliceZ(srgb.b)];
   }
 
   if (mode === "HSL") {
@@ -106,6 +107,21 @@ const getMarkerPosition = (
   }
 
   return toLabScenePosition(canonical.lab);
+};
+
+const getEmbeddedSrgbSliceZ = (blue: number): number => {
+  const boundedBlue = Math.max(0, Math.min(1, blue));
+  const rawZ = boundedBlue - SRGB_CUBE_HALF;
+
+  if (rawZ <= -SRGB_CUBE_HALF) {
+    return -SRGB_CUBE_HALF + SRGB_SLICE_SURFACE_EPSILON;
+  }
+
+  if (rawZ >= SRGB_CUBE_HALF) {
+    return SRGB_CUBE_HALF - SRGB_SLICE_SURFACE_EPSILON;
+  }
+
+  return rawZ;
 };
 
 const LAB_AXIS_A_RANGE = 100;
@@ -160,6 +176,7 @@ const toLabScenePosition = (lab: LabColor): [number, number, number] => [
 
 export {
   getCameraKeyAction,
+  getEmbeddedSrgbSliceZ,
   getHslAxisDefinitions,
   getKeyboardBindingRows,
   getLabAxisDefinitions,

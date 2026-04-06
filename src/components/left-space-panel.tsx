@@ -62,6 +62,8 @@ const LeftSpacePanel = (): ReactElement => {
         ))}
       </div>
       <button
+        aria-pressed={showSlice}
+        className={`picker-mode__button${showSlice ? " picker-mode__button--active" : ""}`}
         onClick={() => {
           setShowSlice((prev) => !prev);
         }}
